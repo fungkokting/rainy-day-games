@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edgework</title>
+<meta name="claude:search" content="A turn-based ice skating tactics game. You skate a frozen lake leaving a line, and closing a ring breaks the ice inside and sinks whatever stands there. Twelve rinks over four nights with upgrades between them, four skaters, a boss, a daily run and harder winters. Bold flat colour, top-down board; similar to Into the Breach style tactics and roguelikes.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Climate+Crisis&family=Familjen+Grotesk:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="The frozen lake. Drag to aim a slide and let go to skate. Arrow keys aim, Enter goes."></canvas>
+
+<div id="hud" hidden>
+  <header>
+    <div class="left"><div id="hearts" role="img"></div><div id="where"></div></div>
+    <div class="right"><b id="score">0</b><button id="pause" class="ic" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
+  </header>
+  <footer>
+    <p id="say" aria-live="polite"></p>
+    <div class="bar">
+      <button id="undo">Take back</button>
+      <div id="line"><i></i><span></span></div>
+      <button id="wait">Wait</button>
+    </div>
+  </footer>
+</div>
+
+<main id="title">
+  <h1>Edge<br>work</h1>
+  <p>Skate a ring around them. The lake does the rest.</p>
+  <div class="acts">
+    <button id="play" class="go">Play</button>
+    <button id="daily">Daily run</button>
+    <button id="who">Skaters</button>
+    <button id="guide">Field guide</button>
+    <button id="snd">Sound on</button>
+  </div>
+  <div id="stat"></div>
+</main>
+
+<div id="sheet" hidden><section id="box" role="dialog" aria-modal="true" tabindex="-1"></section></div>
+<script src="engine.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+<script src="../../home.js" data-into="#title" data-css="position:fixed;top:14px;right:14px"></script>
+</body>
+</html>

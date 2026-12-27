@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rainy Day Games</title>
+<meta name="claude:search" content="Four browser games in one app: Otter Kitchen, a hawker stall maths game; Last Light, a rooftop swinging action game; Edgework, a turn-based ice skating tactics game; and Dry Tide, a real-time strategy game with online play. The home screen is a wall of illustrated posters that shows progress in each game. Similar to a small arcade or game launcher.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2447c8">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Climate+Crisis&family=Dela+Gothic+One&family=Familjen+Grotesk:wght@500;700&family=Lilita+One&display=swap">
+<style>
+:root{color-scheme:light;--rain:#2447c8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--rain);color:#fff;font:500 16px/1.35 "Familjen Grotesk",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#home{min-height:100%;display:flex;flex-direction:column}
+#home header{position:relative;overflow:hidden;padding:20px clamp(16px,3vw,36px) 18px;display:flex;align-items:center;gap:14px}
+h1{font:400 clamp(31px,9vw,54px)/1 "Lilita One","Familjen Grotesk",sans-serif;margin:0;position:relative}
+#rain{position:absolute;inset:-60px 0;background:repeating-linear-gradient(105deg,transparent 0 30px,#ffffff2b 30px 32px,transparent 32px 61px,#ffffff1c 61px 62px);-webkit-mask:repeating-linear-gradient(#000 0 16px,transparent 16px 44px);mask:repeating-linear-gradient(#000 0 16px,transparent 16px 44px);animation:fall .9s linear infinite}
+@keyframes fall{to{transform:translate(-12px,44px)}}
+#wall{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(284px,1fr)}
+#wall a{display:flex;flex-direction:column;color:var(--fg);background:var(--bg);text-decoration:none;overflow:hidden;position:relative}
+#wall div{flex:1;min-height:0;position:relative;overflow:hidden}
+#wall img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--at,50% 60%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#wall a:hover img,#wall a:focus-visible img{transform:scale(1.05)}
+#wall a:focus-visible{outline:4px solid #fff;outline-offset:-6px;z-index:1}
+#wall section{padding:12px 14px 14px;min-height:152px}
+#wall h2{font:400 var(--fs,24px)/1.05 var(--ff);margin:0 0 5px}
+#wall p{margin:0;font-size:15px}
+#wall b{display:block;margin-top:5px;font-weight:700;font-size:15px}
+@media(min-width:860px){#wall{grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(420px,1fr)}#wall section{padding:20px 22px 26px;min-height:172px}#wall h2{font-size:calc(var(--fs,24px)*1.45)}#wall p,#wall b{font-size:17px}}
+@media(max-width:340px){#wall{grid-template-columns:1fr}}
+#game{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--rain)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="home">
+  <header><div id="rain"></div><h1>Rainy Day Games</h1></header>
+  <main id="wall">
+    <a href="#otter-kitchen" style="--bg:#0e6f69;--fg:#fff;--ff:'Lilita One',sans-serif;--at:22% 50%"><div><img src="art/otter-kitchen.webp" alt=""></div><section><h2>Otter Kitchen</h2><p>Run a hawker stall. Maths for around age 9.</p><b></b></section></a>
+    <a href="#last-light" style="--bg:#2a1230;--fg:#fff1d6;--ff:'Dela Gothic One',sans-serif;--fs:21px;--at:66% 40%"><div><img src="art/last-light.webp" alt=""></div><section><h2>Last Light</h2><p>Swing home over the rooftops. Fast. Ages 14+.</p><b></b></section></a>
+    <a href="#edgework" style="--bg:#062a33;--fg:#d9fff7;--ff:'Climate Crisis',sans-serif;--fs:20px;--at:48% 62%"><div><img src="art/edgework.webp" alt=""></div><section><h2>Edgework</h2><p>Skate rings and sink them. Turn by turn. Ages 14+.</p><b></b></section></a>
+    <a href="#dry-tide" style="--bg:#451c4d;--fg:#fff1e2;--ff:'Lilita One',sans-serif;--at:50% 100%"><div><img src="art/dry-tide.webp" alt=""></div><section><h2>Dry Tide</h2><p>Build a base and an army. Alone or online with friends.</p><b></b></section></a>
+  </main>
+</div>
+<script>
+{
+/* Each game is a page of its own under games/. Opening one shows it full screen; the address becomes #its-name, so Back returns here. */
+const GAMES = { 'otter-kitchen': 'Otter Kitchen', 'last-light': 'Last Light', edgework: 'Edgework', 'dry-tide': 'Dry Tide' };
+const home = document.getElementById('home'); let frame = null, was = '';
+const raw = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const read = k => { try { return JSON.parse(raw(k)) || {}; } catch (e) { return {}; } };
+const num = n => Number(n || 0).toLocaleString();
+
+/* The games save under their own names in this browser; this only reads them. */
+const STATUS = {
+  'otter-kitchen': () => { const s = read('otter-kitchen-1'); return s.day && (s.day > 1 || s.mode !== 'title') ? `Day ${num(s.day)}, $${(Number(s.coins || 0) / 100).toFixed(2)}` : ''; },
+  'last-light': () => { const s = read('lastlight.v1'); return s.runs ? `Best ${num(s.best)}` : ''; },
+  edgework: () => { const s = read('edgework1'); return s.run ? 'Run in progress' : s.runs ? `Best ${num(s.best)}` : ''; },
+  'dry-tide': () => raw('drytide') ? 'Battle in progress' : raw('dtbest') ? `Best siege: wave ${num(raw('dtbest'))}` : ''
+};
+function status() { document.querySelectorAll('#wall a').forEach(a => { a.querySelector('b').textContent = STATUS[a.hash.slice(1)](); }); }
+
+function route() {
+  const g = location.hash.slice(1); if (g === was && (frame || !GAMES[g])) return;
+  if (frame) { frame.remove(); frame = null; }
+  const old = was; was = g; home.hidden = !!GAMES[g]; document.title = GAMES[g] || 'Rainy Day Games';
+  if (!GAMES[g]) { status(); const a = old && document.querySelector(`#wall a[href="#${old}"]`); if (a) a.focus({ preventScroll: true }); return; }
+  frame = document.createElement('iframe'); frame.id = 'game'; frame.title = GAMES[g]; frame.allow = 'autoplay; fullscreen; clipboard-write; web-share'; frame.src = `games/${g}/index.html`;
+  frame.onload = () => { try { frame.contentWindow.focus(); } catch (e) {} };
+  document.body.append(frame);
+}
+addEventListener('hashchange', route);
+let came = false; document.getElementById('wall').addEventListener('click', () => { came = true; });
+addEventListener('message', e => { if (frame && e.source === frame.contentWindow && e.data === 'rainy-day:home') { if (came) { came = false; history.back(); setTimeout(() => { if (GAMES[location.hash.slice(1)]) location.hash = ''; }, 250); } else location.hash = ''; } });
+addEventListener('pageshow', status);
+route(); status();
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

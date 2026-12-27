@@ -1,0 +1,52 @@
+:root{color-scheme:dark;--bank:#0f5560;--ice:#9be0d6;--ink:#062a33;--coat:#ffcf1a;--red:#d90f3c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bank);overscroll-behavior:none}
+body{font:16px/1.4 "Familjen Grotesk",system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+h1,h2{font-family:"Climate Crisis","Familjen Grotesk",sans-serif;font-weight:400;line-height:.98;margin:0}
+button{font:700 17px/1.15 "Familjen Grotesk",system-ui,sans-serif;border:0;border-radius:8px;min-height:48px;padding:10px 16px;cursor:pointer;background:var(--ink);color:#fff;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--coat);color:#1c1503;font-size:20px;min-height:56px}
+
+#hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+#hud header,#hud footer{width:100%;max-width:560px}
+#hud header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#hearts{display:flex;gap:4px;height:24px}#hearts svg{width:23px;height:22px}
+#where{font-weight:600;margin-top:4px}
+.right{flex:none;display:flex;align-items:center;gap:12px}
+#score{font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
+.ic{pointer-events:auto;flex:none;width:48px;padding:0;display:grid;place-items:center}.ic svg{width:24px;fill:currentColor}
+#say{margin:0 0 10px;min-height:2.8em;display:grid;place-content:center;text-align:center;font-weight:600;text-wrap:balance}
+.bar{display:grid;grid-template-columns:auto 1fr auto;gap:10px;pointer-events:auto}
+#line{position:relative;background:var(--ink);border-radius:8px;overflow:hidden;display:grid;place-items:center;font-weight:600}
+#line i{position:absolute;inset:0 auto 0 0;width:0;background:#ffffff38;transition:width .2s}#line span{position:relative}
+
+#title{position:fixed;inset:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:max(28px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));max-width:640px;pointer-events:none}
+#title h1{font-size:clamp(58px,19vw,128px);color:var(--ink)}
+#title p{margin:-4px 0 auto;font-size:19px;font-weight:700;color:var(--ink);max-width:22ch}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;pointer-events:auto}
+.acts .go{grid-column:1/-1}
+#stat{font-weight:600;min-height:1.4em}
+#stat:not(:empty){background:var(--ink);border-radius:8px;padding:8px 12px;max-width:420px}
+@media(min-width:900px){#title{padding-left:6vw}}
+
+#sheet{position:fixed;inset:0;overflow-y:auto;display:grid;padding:max(18px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom));background:color-mix(in srgb,var(--ink) 62%,transparent)}
+#box{margin:auto;width:100%;max-width:580px;background:var(--ice);color:var(--ink);border-radius:14px;padding:clamp(18px,5vw,30px);outline:0}
+.dark #box{background:#d5f3ee;color:#062a33}
+#box h2{font-size:clamp(25px,7.4vw,42px);overflow-wrap:break-word}
+#box p{margin:10px 0 16px;font-size:17px}
+#box h3{margin:18px 0 4px;font-size:18px}
+.cards{display:grid;gap:10px}
+.cards button{display:grid;grid-template-columns:58px 1fr;gap:2px 14px;align-items:center;text-align:left;padding:12px 14px}
+.cards canvas,.cards svg{grid-row:1/3;width:58px;height:58px}
+.cards b{font-size:19px;align-self:end}.cards span{font-weight:400;font-size:16px;align-self:start}
+.cards button[aria-pressed=true]{background:var(--coat);color:#1c1503}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.row button{flex:1 1 150px}
+.foes{display:grid;gap:8px;margin-top:12px}.foes div{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center}
+.foes canvas{width:58px;height:58px}
+.nums{display:flex;flex-wrap:wrap;gap:8px 26px;margin:14px 0}.nums b{display:block;font-size:30px;line-height:1.1}
+.step{display:flex;align-items:center;gap:10px}.step button{width:48px;padding:0;font-size:22px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
