@@ -1,9 +1,13 @@
 # Rainy Day Games
 
-Four browser games in one web app. Pick one from the home screen, and use the grid button in any game's menu to come back.
+Eight browser games in one web app, two of them in 3D. Pick one from the home screen, and use the grid button in any game's menu to come back.
 
 | Game | What it is | Ages |
 |---|---|---|
+| Paper Boat (3D) | Steer a paper boat down a monsoon canal to the sea before the rain soaks it | Any |
+| Postmark (3D) | Roll a block through ink and stamp the letters: 36 boards and a daily one | Any |
+| Durian Drop | Drop and merge fruit, from longan to durian, and fill orders | Any |
+| Tin Roof | A rhythm game on falling raindrops: four songs, three levels each | Any |
 | Otter Kitchen | A hawker stall maths game: orders, bills, change, fractions, clocks | Around 9 |
 | Last Light | One-thumb rooftop swinging, with upgrades and a daily run | 14 and up |
 | Edgework | Turn-based tactics on ice: skate a ring and whatever is inside sinks | 14 and up |
@@ -25,11 +29,15 @@ To try it on a computer, run `python3 -m http.server` in this folder and open ht
 |---|---|
 | `index.html` | The home screen. Opens a game in a full-screen frame and gives it an address such as `#edgework` |
 | `home.js` | The "All games" button added to each game's menu |
+| `kit.js` | Saving, sound and random numbers, shared by the four newer games |
+| `lib/three.min.js` | The three.js 3D library, version 0.188.0, cut down to the parts used (MIT) |
 | `games/<name>/` | One folder per game. Each also works when opened directly |
 | `art/` | Poster pictures, taken from the games |
 | `sw.js`, `manifest.webmanifest` | Offline use and installing |
 
 To add a game: put it in `games/<name>/`, load `home.js` in its menu, then add a poster and a line in `GAMES` and `STATUS` in `index.html`, and list its files in `sw.js`.
+
+In the four newer games the rules are kept apart from the drawing, so they can be checked without a browser: `node games/paper-boat/bot.js` steers 240 canals and `node games/durian-drop/bot.js` plays 60 crates. `node games/postmark/make-levels.js` makes new puzzle boards and solves each one.
 
 Edgework has rules tests: `node --test games/edgework/test/rules.test.js`.
 

@@ -1,6 +1,11 @@
 // Fresh copy when online, saved copy when offline. Raise the number in C when the file list changes.
-const C = 'rainy-day-1', F = ['./', 'index.html', 'home.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
+const C = 'rainy-day-2', F = ['./', 'index.html', 'home.js', 'kit.js', 'lib/three.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'art/otter-kitchen.webp', 'art/last-light.webp', 'art/edgework.webp', 'art/dry-tide.webp',
+  'art/paper-boat.webp', 'art/durian-drop.webp', 'art/postmark.webp', 'art/tin-roof.webp',
+  'games/paper-boat/index.html', 'games/paper-boat/rules.js', 'games/paper-boat/game.js',
+  'games/durian-drop/index.html', 'games/durian-drop/rules.js', 'games/durian-drop/game.js',
+  'games/postmark/index.html', 'games/postmark/rules.js', 'games/postmark/levels.js', 'games/postmark/game.js',
+  'games/tin-roof/index.html', 'games/tin-roof/song.js', 'games/tin-roof/game.js',
   'games/otter-kitchen/index.html', 'games/last-light/index.html', 'games/dry-tide/index.html', 'games/dry-tide/peerjs.min.js',
   'games/edgework/index.html', 'games/edgework/style.css', 'games/edgework/engine.js', 'games/edgework/art.js', 'games/edgework/game.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F)).then(() => self.skipWaiting())));

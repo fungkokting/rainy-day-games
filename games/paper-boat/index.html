@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Paper Boat</title>
+<meta name="claude:search" content="A 3D racing run in the rain. You steer a folded paper boat down a monsoon canal, under an expressway and through mangroves to the sea, collecting rubber ducks and grabbing umbrellas before the rain soaks the paper. Low poly look, one finger or arrow keys, with a daily canal. Similar to a downhill runner.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Paytone+One&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#0b3a36;--red:#f2412e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#5fae9b;overscroll-behavior:none}
+body{font:500 16px/1.4 "Familjen Grotesk",system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2,.n{font-family:"Paytone One",sans-serif;font-weight:400;line-height:1;margin:0}
+button{font:700 17px/1.1 "Familjen Grotesk",system-ui,sans-serif;border:0;border-radius:24px;min-height:48px;padding:8px 18px;background:var(--ink);color:#fff;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid #fff;outline-offset:2px}button.go{background:var(--red);font-size:20px;min-height:58px;border-radius:29px}
+#hud{position:fixed;inset:0;pointer-events:none;padding:14px;max-width:760px;margin:auto}
+.top{display:flex;align-items:flex-start;gap:14px}#dist{font-size:34px;text-shadow:0 2px 0 #0b3a3699}#duck{font-weight:700;font-size:17px;text-shadow:0 1px 0 #0b3a36aa}
+#dry{flex:1;max-width:260px;margin:4px auto 0;text-align:center;font-weight:700;font-size:15px}#dry div{height:16px;border-radius:9px;background:#0b3a36;overflow:hidden;margin-bottom:3px;border:3px solid #0b3a36}#dry i{display:block;height:100%;background:#fff;border-radius:6px}#dry.low i{background:#ff9d8f}
+#pause{pointer-events:auto;width:48px;padding:0;display:grid;place-items:center}#pause svg{width:22px;fill:#fff}
+#msg{position:absolute;left:14px;right:14px;top:21%;text-align:center;font:400 clamp(25px,6.4vw,42px)/1.1 "Paytone One",sans-serif;text-shadow:0 3px 0 #0b3a36aa;opacity:0;transition:opacity .3s}#msg.on{opacity:1}
+#title{position:fixed;inset:0;padding:clamp(22px,5vw,60px);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+#title h1{font-size:clamp(58px,17vw,124px);text-shadow:0 5px 0 #0b3a3688}#title p{font-size:19px;font-weight:700;max-width:25ch;margin:10px 0 0;text-shadow:0 1px 0 #0b3a36cc}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;width:100%;pointer-events:auto}.acts .go,#stat{grid-column:1/-1}#stat{font-weight:700;text-shadow:0 1px 0 #0b3a36}
+#sheet{position:fixed;inset:0;background:#0b3a36a6;display:grid;padding:16px;overflow:auto}#box{margin:auto;width:100%;max-width:470px;background:#fff;color:var(--ink);border-radius:24px;padding:24px}#box h2{font-size:33px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}.nums .n{font-size:27px;display:block}.row{display:flex;gap:10px;flex-wrap:wrap}.row button{flex:1 1 130px}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="The canal. Drag left and right to steer, or use the arrow keys."></canvas>
+<div id="hud" hidden><div class="top"><div><div id="dist" class="n">0 m</div><div id="duck"></div></div><div id="dry" role="img"><div><i></i></div><span>Dry paper</span></div><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div><div id="msg" aria-live="polite"></div></div>
+<main id="title"><div><h1>Paper<br>Boat</h1><p>Reach the sea before the rain soaks through. Drag to steer.</p></div><div class="acts"><div id="stat"></div><button class="go" id="play">Set sail</button><button id="daily">Daily canal</button><button id="snd">Sound on</button></div></main>
+<div id="sheet" hidden><section id="box" role="dialog" aria-modal="true"></section></div>
+<script src="../../lib/three.min.js"></script><script src="../../kit.js"></script><script src="rules.js"></script><script src="game.js"></script>
+<script src="../../home.js" data-into="#title" data-css="position:absolute;top:14px;right:14px"></script>
+</body>
+</html>

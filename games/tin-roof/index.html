@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tin Roof</title>
+<meta name="claude:search" content="A rhythm game played on raindrops. Drops fall towards a bucket, an umbrella, a tin roof and a kettle, and tapping each in time plays the tune. Four songs with three levels each, stars, streaks and a timing setting. Bold yellow and blue cartoon look, for touch or the D F J K keys. Similar to falling-note music games.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Familjen+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ffc61f;--ink:#14206b;--red:#e2352b}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);overscroll-behavior:none}
+body{font:500 16px/1.35 "Familjen Grotesk",system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+h1,h2,.n{font-family:Bungee,sans-serif;font-weight:400;line-height:.98;margin:0}
+button{font:700 17px/1.15 "Familjen Grotesk",system-ui,sans-serif;border:0;border-radius:6px;min-height:48px;padding:8px 16px;background:var(--ink);color:#fff;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid #fff;outline-offset:2px}button.go{background:var(--red)}button:disabled{opacity:.4}
+#title{position:fixed;inset:0;overflow:auto;padding:clamp(20px,5vw,56px);display:flex;flex-direction:column;justify-content:space-between;gap:20px}#title h1{font-size:clamp(56px,17vw,120px)}#title p{font-size:18px;font-weight:700;max-width:25ch;margin:10px 0 0}
+#menu{max-width:470px;width:100%}.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.lv button{background:#fff;color:var(--ink)}.lv button[aria-pressed=true]{background:var(--ink);color:#fff}
+#songs{display:grid;gap:8px}#songs button{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;background:var(--red);min-height:58px;gap:0 10px}#songs b{font:400 19px/1.1 Bungee,sans-serif}#songs span{font-weight:500;font-size:15px;grid-row:2}#songs i{grid-row:1/3;grid-column:2;font-style:normal}
+.set{display:flex;gap:8px;align-items:center;margin-top:10px}.set button{padding:8px 14px}.set span{flex:1;text-align:center;font-weight:700}
+#hud{position:fixed;inset:0;pointer-events:none}.top{display:flex;align-items:center;gap:12px;padding:12px 14px;max-width:620px;margin:auto}.top button{pointer-events:auto;width:48px;padding:0;display:grid;place-items:center}.top svg{width:22px;fill:#fff}#score{font-size:28px}#acc{font-weight:700}.top div{flex:1}
+#sheet{position:fixed;inset:0;background:#14206ba6;display:grid;padding:16px;overflow:auto}#box{margin:auto;width:100%;max-width:470px;background:#fff;border-radius:10px;padding:24px}#box h2{font-size:32px}.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.nums .n{font-size:25px;display:block}.row{display:flex;gap:10px;flex-wrap:wrap}.row button{flex:1 1 130px}.stars{display:flex;gap:6px;margin:14px 0}.stars svg{width:46px}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Falling drops. Tap a pad as a drop reaches it, or press D, F, J and K."></canvas>
+<div id="hud" hidden><div class="top"><div><b id="score" class="n">0</b><br><span id="acc"></span></div><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div></div>
+<main id="title"><div><h1>Tin<br>Roof</h1><p>Tap each pad as the drop lands. You play the tune.</p></div><div id="menu"><div class="lv" id="lv" role="group" aria-label="Level"></div><div id="songs"></div><div class="set"><button id="em" aria-label="Drops land earlier">−</button><span id="off"></span><button id="ep" aria-label="Drops land later">+</button><button id="snd"></button></div></div></main>
+<div id="sheet" hidden><section id="box" role="dialog" aria-modal="true"></section></div>
+<script src="../../kit.js"></script><script src="song.js"></script><script src="game.js"></script>
+<script src="../../home.js" data-into="#title" data-css="position:absolute;top:14px;right:14px"></script>
+</body>
+</html>
