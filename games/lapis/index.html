@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lapis</title>
+<meta name="claude:search" content="A 3D stacking game about layer cake. Coloured layers of kueh slide in from the side and one tap drops each onto the stack; the overhang is sliced away and perfect drops make it grow back. The view climbs from the table through clouds to the stars. One button, two speeds. Similar to tower stacking games.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Familjen+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="../../kit3d.css">
+<style>:root{color-scheme:light;--bg:#12aeb0;--ink:#083a4a;--go:#ff4f7b;--paper:#fffaf0;--on:#fff;--disp:"Shrikhand";--h1:clamp(76px,25vw,170px)}</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="The stack. Tap, click or press space to drop the layer."></canvas>
+<div id="hud" hidden>
+  <div class="top"><div><div id="big" class="n"></div><div id="sub"></div></div><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
+  <div id="msg" aria-live="polite"></div>
+  
+</div>
+<main id="title"><div><h1>Lapis</h1><p>Stack the layers. Whatever hangs over gets cut off.</p></div><div class="acts"><div class="all"><div class="pick" id="md" role="group" aria-label="Speed"></div></div><button class="go" id="play">Start stacking</button><button id="snd" class="all"></button></div></main>
+<div id="sheet" hidden><section id="box" role="dialog" aria-modal="true"></section></div>
+<script src="../../lib/three.min.js"></script><script src="../../kit.js"></script><script src="../../kit3d.js"></script><script src="rules.js"></script><script src="game.js"></script>
+<script src="../../home.js" data-into="#title" data-css="position:absolute;top:14px;right:14px"></script>
+</body>
+</html>

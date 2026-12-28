@@ -1,6 +1,10 @@
 // Fresh copy when online, saved copy when offline. Raise the number in C when the file list changes.
-const C = 'rainy-day-2', F = ['./', 'index.html', 'home.js', 'kit.js', 'lib/three.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
+const C = 'rainy-day-3', F = ['./', 'index.html', 'home.js', 'kit.js', 'kit3d.js', 'kit3d.css', 'lib/three.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'art/otter-kitchen.webp', 'art/last-light.webp', 'art/edgework.webp', 'art/dry-tide.webp',
+  'art/kopi-putt.webp', 'games/kopi-putt/index.html', 'games/kopi-putt/rules.js', 'games/kopi-putt/game.js',
+  'art/hornbill.webp', 'games/hornbill/index.html', 'games/hornbill/rules.js', 'games/hornbill/game.js',
+  'art/lapis.webp', 'games/lapis/index.html', 'games/lapis/rules.js', 'games/lapis/game.js',
+  'art/satay-four.webp', 'games/satay-four/index.html', 'games/satay-four/rules.js', 'games/satay-four/game.js',
   'art/paper-boat.webp', 'art/durian-drop.webp', 'art/postmark.webp', 'art/tin-roof.webp',
   'games/paper-boat/index.html', 'games/paper-boat/rules.js', 'games/paper-boat/game.js',
   'games/durian-drop/index.html', 'games/durian-drop/rules.js', 'games/durian-drop/game.js',

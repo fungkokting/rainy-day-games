@@ -1,9 +1,13 @@
 # Rainy Day Games
 
-Eight browser games in one web app, two of them in 3D. Pick one from the home screen, and use the grid button in any game's menu to come back.
+Twelve browser games in one web app, six of them in 3D. Pick one from the home screen, and use the grid button in any game's menu to come back.
 
 | Game | What it is | Ages |
 |---|---|---|
+| Kopi Putt (3D) | Mini golf on a coffee shop table: 12 holes, 1 to 4 players on one phone | Any |
+| Hornbill (3D) | Fly through rings between limestone islands before time runs out | Any |
+| Lapis (3D) | Stack layers of kueh; whatever hangs over is cut off | Any |
+| Satay Four (3D) | Four in a row on sixteen skewers, against the computer or a friend | Any |
 | Paper Boat (3D) | Steer a paper boat down a monsoon canal to the sea before the rain soaks it | Any |
 | Postmark (3D) | Roll a block through ink and stamp the letters: 36 boards and a daily one | Any |
 | Durian Drop | Drop and merge fruit, from longan to durian, and fill orders | Any |
@@ -29,7 +33,8 @@ To try it on a computer, run `python3 -m http.server` in this folder and open ht
 |---|---|
 | `index.html` | The home screen. Opens a game in a full-screen frame and gives it an address such as `#edgework` |
 | `home.js` | The "All games" button added to each game's menu |
-| `kit.js` | Saving, sound and random numbers, shared by the four newer games |
+| `kit.js` | Saving, sound and random numbers, shared by the eight newer games |
+| `kit3d.js`, `kit3d.css` | The view, model building, panels and page style shared by Kopi Putt, Hornbill, Lapis and Satay Four |
 | `lib/three.min.js` | The three.js 3D library, version 0.188.0, cut down to the parts used (MIT) |
 | `games/<name>/` | One folder per game. Each also works when opened directly |
 | `art/` | Poster pictures, taken from the games |
@@ -37,7 +42,7 @@ To try it on a computer, run `python3 -m http.server` in this folder and open ht
 
 To add a game: put it in `games/<name>/`, load `home.js` in its menu, then add a poster and a line in `GAMES` and `STATUS` in `index.html`, and list its files in `sw.js`.
 
-In the four newer games the rules are kept apart from the drawing, so they can be checked without a browser: `node games/paper-boat/bot.js` steers 240 canals and `node games/durian-drop/bot.js` plays 60 crates. `node games/postmark/make-levels.js` makes new puzzle boards and solves each one.
+In the eight newer games the rules are kept apart from the drawing, so they can be checked without a browser: `node games/paper-boat/bot.js` steers 240 canals and `node games/durian-drop/bot.js` plays 60 crates. Kopi Putt, Hornbill, Lapis and Satay Four each have a `bot.js` too, which checks the holes can be finished, the flights are fair and the difficulty is sensible. `node games/postmark/make-levels.js` makes new puzzle boards and solves each one.
 
 Edgework has rules tests: `node --test games/edgework/test/rules.test.js`.
 

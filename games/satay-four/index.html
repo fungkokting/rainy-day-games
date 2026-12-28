@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Satay Four</title>
+<meta name="claude:search" content="A 3D four in a row board game for one or two players. Players take turns to slide chicken or cucumber onto sixteen satay skewers, and four in a line wins in any direction, including up and through the middle. Three computer levels, turnable board, undo. Similar to 3D tic tac toe and connect four.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Familjen+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="../../kit3d.css">
+<style>:root{color-scheme:light;--bg:#e2643a;--ink:#43160f;--go:#2f9145;--paper:#fff5df;--on:#fff;--disp:"Bagel Fat One"}</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="The board. Tap a skewer to choose it and tap again to play. Drag to turn the plate. Arrow keys choose and Enter plays."></canvas>
+<div id="hud" hidden>
+  <div class="top"><div><div id="big" class="n"></div><div id="sub"></div></div><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
+  <div id="msg" aria-live="polite"></div>
+  <div class="low"><button id="undo">Take back</button><button id="put" class="go" style="flex:1">Choose a skewer</button></div>
+</div>
+<main id="title"><div><h1>Satay<br>Four</h1><p>Get four in a row, in any direction, on sixteen skewers.</p></div><div class="acts"><div class="all"><div class="pick" id="lv" role="group" aria-label="Computer level"></div></div><button class="go" id="play">Play the computer</button><button id="two">Two players</button><button id="snd"></button></div></main>
+<div id="sheet" hidden><section id="box" role="dialog" aria-modal="true"></section></div>
+<script src="../../lib/three.min.js"></script><script src="../../kit.js"></script><script src="../../kit3d.js"></script><script src="rules.js"></script><script src="game.js"></script>
+<script src="../../home.js" data-into="#title" data-css="position:absolute;top:14px;right:14px"></script>
+</body>
+</html>

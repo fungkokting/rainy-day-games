@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Rainy Day Games</title>
-<meta name="claude:search" content="Eight browser games in one app: Paper Boat, a 3D canal race; Postmark, a 3D rolling block puzzle; Durian Drop, fruit merging; Tin Roof, a rhythm game; Otter Kitchen, hawker stall maths; Last Light, rooftop swinging; Edgework, ice skating tactics; and Dry Tide, real-time strategy with online play. The home screen is a wall of illustrated posters showing progress in each. Similar to a small arcade.">
+<meta name="claude:search" content="Twelve browser games in one app. Six are 3D: Kopi Putt mini golf, Hornbill flying, Lapis stacking, Satay Four in a row, Paper Boat racing and Postmark puzzles. Also Durian Drop, Tin Roof rhythm, Otter Kitchen maths, Last Light, Edgework tactics and Dry Tide strategy. The home screen is a wall of illustrated posters showing progress in each. Similar to a small arcade or game launcher.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bungee&family=Climate+Crisis&family=Dela+Gothic+One&family=Familjen+Grotesk:wght@500;700&family=Lilita+One&family=Paytone+One&family=Titan+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bagel+Fat+One&family=Bowlby+One&family=Bungee&family=Chango&family=Climate+Crisis&family=Dela+Gothic+One&family=Familjen+Grotesk:wght@500;700&family=Lilita+One&family=Paytone+One&family=Shrikhand&family=Titan+One&display=swap">
 <style>
 :root{color-scheme:light;--rain:#2447c8}
 *{box-sizing:border-box;min-width:0}
@@ -39,9 +39,13 @@ h1{font:400 clamp(31px,9vw,54px)/1 "Lilita One","Familjen Grotesk",sans-serif;ma
 <div id="home">
   <header><div id="rain"></div><h1>Rainy Day Games</h1></header>
   <main id="wall">
+    <a href="#kopi-putt" style="--bg:#3a1710;--fg:#fff6e6;--ff:'Chango',sans-serif;--fs:21px;--at:50% 50%"><div><img src="art/kopi-putt.webp" alt=""></div><section><h2>Kopi Putt</h2><p>3D mini golf on a kopitiam table. 1 to 4 players.</p><b></b></section></a>
+    <a href="#hornbill" style="--bg:#1c2b3a;--fg:#fff1dc;--ff:'Bowlby One',sans-serif;--fs:22px;--at:50% 60%"><div><img src="art/hornbill.webp" alt=""></div><section><h2>Hornbill</h2><p>3D. Fly through rings between the islands.</p><b></b></section></a>
+    <a href="#lapis" style="--bg:#083a4a;--fg:#fff;--ff:'Shrikhand',sans-serif;--fs:26px;--at:50% 12%"><div><img src="art/lapis.webp" alt=""></div><section><h2>Lapis</h2><p>3D. Stack the kueh as high as you can.</p><b></b></section></a>
+    <a href="#satay-four" style="--bg:#43160f;--fg:#fff5df;--ff:'Bagel Fat One',sans-serif;--fs:24px;--at:50% 50%"><div><img src="art/satay-four.webp" alt=""></div><section><h2>Satay Four</h2><p>3D four in a row. Computer or a friend.</p><b></b></section></a>
     <a href="#paper-boat" style="--bg:#0b3a36;--fg:#fff;--ff:'Paytone One',sans-serif;--fs:23px;--at:50% 78%"><div><img src="art/paper-boat.webp" alt=""></div><section><h2>Paper Boat</h2><p>3D. Race down a monsoon canal in the rain.</p><b></b></section></a>
-    <a href="#durian-drop" style="--bg:#173a1c;--fg:#f4ffd0;--ff:'Titan One',sans-serif;--fs:22px;--at:50% 70%"><div><img src="art/durian-drop.webp" alt=""></div><section><h2>Durian Drop</h2><p>Merge fruit in a crate. Easy to start, any age.</p><b></b></section></a>
     <a href="#postmark" style="--bg:#3a0f2a;--fg:#ffe3ec;--ff:'Alfa Slab One',sans-serif;--fs:22px;--at:50% 50%"><div><img src="art/postmark.webp" alt=""></div><section><h2>Postmark</h2><p>3D puzzle. Roll the block, stamp the letters.</p><b></b></section></a>
+    <a href="#durian-drop" style="--bg:#173a1c;--fg:#f4ffd0;--ff:'Titan One',sans-serif;--fs:22px;--at:50% 70%"><div><img src="art/durian-drop.webp" alt=""></div><section><h2>Durian Drop</h2><p>Merge fruit in a crate. Easy to start, any age.</p><b></b></section></a>
     <a href="#tin-roof" style="--bg:#14206b;--fg:#fff;--ff:'Bungee',sans-serif;--fs:21px;--at:50% 88%"><div><img src="art/tin-roof.webp" alt=""></div><section><h2>Tin Roof</h2><p>Tap the raindrops in time and play the tune.</p><b></b></section></a>
     <a href="#otter-kitchen" style="--bg:#0e6f69;--fg:#fff;--ff:'Lilita One',sans-serif;--fs:24px;--at:22% 50%"><div><img src="art/otter-kitchen.webp" alt=""></div><section><h2>Otter Kitchen</h2><p>Run a hawker stall. Maths for around age 9.</p><b></b></section></a>
     <a href="#last-light" style="--bg:#2a1230;--fg:#fff1d6;--ff:'Dela Gothic One',sans-serif;--fs:21px;--at:66% 40%"><div><img src="art/last-light.webp" alt=""></div><section><h2>Last Light</h2><p>Swing home over the rooftops. Fast. Ages 14+.</p><b></b></section></a>
@@ -52,7 +56,7 @@ h1{font:400 clamp(31px,9vw,54px)/1 "Lilita One","Familjen Grotesk",sans-serif;ma
 <script>
 {
 /* Each game is a page of its own under games/. Opening one shows it full screen; the address becomes #its-name, so Back returns here. */
-const GAMES = { 'paper-boat': 'Paper Boat', 'durian-drop': 'Durian Drop', postmark: 'Postmark', 'tin-roof': 'Tin Roof', 'otter-kitchen': 'Otter Kitchen', 'last-light': 'Last Light', edgework: 'Edgework', 'dry-tide': 'Dry Tide' };
+const GAMES = { 'kopi-putt': 'Kopi Putt', hornbill: 'Hornbill', lapis: 'Lapis', 'satay-four': 'Satay Four', 'paper-boat': 'Paper Boat', 'durian-drop': 'Durian Drop', postmark: 'Postmark', 'tin-roof': 'Tin Roof', 'otter-kitchen': 'Otter Kitchen', 'last-light': 'Last Light', edgework: 'Edgework', 'dry-tide': 'Dry Tide' };
 const home = document.getElementById('home'); let frame = null, was = '';
 const raw = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const read = k => { try { return JSON.parse(raw(k)) || {}; } catch (e) { return {}; } };
@@ -60,6 +64,10 @@ const num = n => Number(n || 0).toLocaleString();
 
 /* The games save under their own names in this browser; this only reads them. */
 const STATUS = {
+  'kopi-putt': () => { const s = read('kopiputt1'), n = Object.keys(s.holes || {}).length; return s.best ? `Best round ${num(s.best)}` : n ? `${n} of 12 holes` : ''; },
+  hornbill: () => { const s = read('hornbill1'); return s.runs ? `Best ${num(s.best)}` : ''; },
+  lapis: () => { const s = read('lapis1'), n = Math.max(0, ...(s.best || [])); return n ? `Best ${num(n)} layers` : ''; },
+  'satay-four': () => { const n = (read('satayfour1').win || []).reduce((a, b) => a + Number(b || 0), 0); return n ? `${num(n)} ${n === 1 ? 'win' : 'wins'}` : ''; },
   'paper-boat': () => { const s = read('paperboat1'); return s.runs ? `Best ${num(s.best)}` : ''; },
   'durian-drop': () => { const s = read('duriandrop1'); return s.runs ? `Best ${num(s.best)}` : ''; },
   postmark: () => { const n = Object.keys(read('postmark1').done || {}).length; return n ? `${n} of 36 boards` : ''; },
