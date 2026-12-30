@@ -23,6 +23,10 @@ Sixteen browser games in one web app, ten of them in 3D. Pick one from the home 
 
 Progress is saved in the browser, on that device only. The home screen shows it under each game.
 
+## Also here
+
+`china-history/` is not a game: it is River of dynasties, an illustrated, interactive history of China. Open `china-history/index.html`. The words are in `data.js`, the picture credits in `credits.js`, and the pictures, from Wikimedia Commons, in `img/`.
+
 ## Hosting it
 
 Turn on GitHub Pages: Settings > Pages > Deploy from a branch > `main`, `/ (root)`. There is nothing to build.
