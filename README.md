@@ -1,9 +1,10 @@
 # Rainy Day Games
 
-Twelve browser games in one web app, six of them in 3D. Pick one from the home screen, and use the grid button in any game's menu to come back.
+Thirteen browser games in one web app, seven of them in 3D. Pick one from the home screen, and use the grid button in any game's menu to come back.
 
 | Game | What it is | Ages |
 |---|---|---|
+| Brinehollow (3D) | A dungeon crawl for loot: nine random floors, three heroes, three bosses and a town | 14 and up |
 | Kopi Putt (3D) | Mini golf on a coffee shop table: 12 holes, 1 to 4 players on one phone | Any |
 | Hornbill (3D) | Fly through rings between limestone islands before time runs out | Any |
 | Lapis (3D) | Stack layers of kueh; whatever hangs over is cut off | Any |
@@ -36,6 +37,7 @@ To try it on a computer, run `python3 -m http.server` in this folder and open ht
 | `kit.js` | Saving, sound and random numbers, shared by the eight newer games |
 | `kit3d.js`, `kit3d.css` | The view, model building, panels and page style shared by Kopi Putt, Hornbill, Lapis and Satay Four |
 | `lib/three.min.js` | The three.js 3D library, version 0.188.0, cut down to the parts used (MIT) |
+| `lib/three-r128.min.js` | The full three.js release 128, used only by Brinehollow (MIT) |
 | `games/<name>/` | One folder per game. Each also works when opened directly |
 | `art/` | Poster pictures, taken from the games |
 | `sw.js`, `manifest.webmanifest` | Offline use and installing |
