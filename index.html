@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Rainy Day Games</title>
-<meta name="claude:search" content="Thirteen browser games in one app. Seven are 3D: Brinehollow dungeon crawling, Kopi Putt mini golf, Hornbill flying, Lapis stacking, Satay Four in a row, Paper Boat racing and Postmark puzzles. Also Durian Drop, Tin Roof rhythm, Otter Kitchen maths, Last Light, Edgework tactics and Dry Tide strategy. The home screen is a wall of illustrated posters showing progress in each. Similar to a small arcade or game launcher.">
+<meta name="claude:search" content="Sixteen browser games in one app. Ten are 3D: Brinehollow dungeon crawling, Strait Lines transport tycoon, Tall Kampong tower building, Queue Number clinic management, Kopi Putt mini golf, Hornbill flying, Lapis stacking, Satay Four in a row, Paper Boat racing and Postmark puzzles. Also Durian Drop, Tin Roof rhythm, Otter Kitchen maths, Last Light, Edgework tactics and Dry Tide strategy. The home screen is a wall of illustrated posters showing progress in each. Similar to a small arcade or game launcher.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#2447c8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bagel+Fat+One&family=Bowlby+One&family=Bungee&family=Chango&family=Climate+Crisis&family=Dela+Gothic+One&family=Familjen+Grotesk:wght@500;700&family=Grenze+Gotisch:wght@700&family=Lilita+One&family=Paytone+One&family=Shrikhand&family=Titan+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Bagel+Fat+One&family=Baloo+2:wght@800&family=Bowlby+One&family=Bungee&family=Chango&family=Climate+Crisis&family=Dela+Gothic+One&family=Familjen+Grotesk:wght@500;700&family=Grenze+Gotisch:wght@700&family=Lilita+One&family=Overpass:wght@900&family=Paytone+One&family=Rammetto+One&family=Shrikhand&family=Titan+One&display=swap">
 <style>
 :root{color-scheme:light;--rain:#2447c8}
 *{box-sizing:border-box;min-width:0}
@@ -25,12 +25,12 @@ h1{font:400 clamp(31px,9vw,54px)/1 "Lilita One","Familjen Grotesk",sans-serif;ma
 #wall a:hover img,#wall a:focus-visible img{transform:scale(1.05)}
 #wall a:focus-visible{outline:4px solid #fff;outline-offset:-6px;z-index:1}
 #wall section{padding:12px 14px 14px;min-height:152px}
-#wall h2{font:400 var(--fs,24px)/1.05 var(--ff);margin:0 0 5px}
+#wall h2{font:var(--fw,400) var(--fs,24px)/1.05 var(--ff);margin:0 0 5px}
 #wall p{margin:0;font-size:15px}
 #wall b{display:block;margin-top:5px;font-weight:700;font-size:15px}
 @media(min-width:860px){#wall{grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(400px,1fr)}#wall section{padding:20px 22px 26px;min-height:172px}#wall h2{font-size:calc(var(--fs,24px)*1.45)}#wall p,#wall b{font-size:17px}}
 @media(max-width:340px){#wall{grid-template-columns:1fr}}
-#wall .wide{grid-column:1/-1}#wall .wide section{min-height:0}
+#wall .wide,#wall .duo{grid-column:1/-1}@media(min-width:860px){#wall .duo{grid-column:span 2}}#wall .wide section{min-height:0}
 #game{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--rain)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -41,6 +41,9 @@ h1{font:400 clamp(31px,9vw,54px)/1 "Lilita One","Familjen Grotesk",sans-serif;ma
   <header><div id="rain"></div><h1>Rainy Day Games</h1></header>
   <main id="wall">
     <a href="#brinehollow" class="wide" style="--bg:#0d2a29;--fg:#f4e6dd;--ff:'Grenze Gotisch',Georgia,serif;--fs:36px;--at:50% 40%"><div><img src="art/brinehollow.webp" alt=""></div><section><h2>Brinehollow</h2><p>3D dungeon crawl. Nine floors, three heroes, plenty of loot. Ages 14+.</p><b></b></section></a>
+    <a href="#strait-lines" class="duo" style="--bg:#0f3f52;--fg:#fffdf7;--ff:'Overpass',sans-serif;--fw:900;--fs:28px;--at:50% 50%"><div><img src="art/strait-lines.webp" alt=""></div><section><h2>Strait Lines</h2><p>3D transport tycoon. Join up the islands with buses, trains and ferries.</p><b></b></section></a>
+    <a href="#tall-kampong" style="--bg:#17383f;--fg:#fffaf0;--ff:'Rammetto One',sans-serif;--fs:21px;--at:50% 70%"><div><img src="art/tall-kampong.webp" alt=""></div><section><h2>Tall Kampong</h2><p>3D. Stack a block of flats and look after the people in it.</p><b></b></section></a>
+    <a href="#queue-number" style="--bg:#0f5a50;--fg:#fffdf6;--ff:'Baloo 2',sans-serif;--fw:800;--fs:26px;--at:50% 45%"><div><img src="art/queue-number.webp" alt=""></div><section><h2>Queue Number</h2><p>3D. Run a clinic for very silly complaints.</p><b></b></section></a>
     <a href="#kopi-putt" style="--bg:#3a1710;--fg:#fff6e6;--ff:'Chango',sans-serif;--fs:21px;--at:50% 50%"><div><img src="art/kopi-putt.webp" alt=""></div><section><h2>Kopi Putt</h2><p>3D mini golf on a kopitiam table. 1 to 4 players.</p><b></b></section></a>
     <a href="#hornbill" style="--bg:#1c2b3a;--fg:#fff1dc;--ff:'Bowlby One',sans-serif;--fs:22px;--at:50% 60%"><div><img src="art/hornbill.webp" alt=""></div><section><h2>Hornbill</h2><p>3D. Fly through rings between the islands.</p><b></b></section></a>
     <a href="#lapis" style="--bg:#083a4a;--fg:#fff;--ff:'Shrikhand',sans-serif;--fs:26px;--at:50% 12%"><div><img src="art/lapis.webp" alt=""></div><section><h2>Lapis</h2><p>3D. Stack the kueh as high as you can.</p><b></b></section></a>
@@ -58,7 +61,7 @@ h1{font:400 clamp(31px,9vw,54px)/1 "Lilita One","Familjen Grotesk",sans-serif;ma
 <script>
 {
 /* Each game is a page of its own under games/. Opening one shows it full screen; the address becomes #its-name, so Back returns here. */
-const GAMES = { brinehollow: 'Brinehollow', 'kopi-putt': 'Kopi Putt', hornbill: 'Hornbill', lapis: 'Lapis', 'satay-four': 'Satay Four', 'paper-boat': 'Paper Boat', 'durian-drop': 'Durian Drop', postmark: 'Postmark', 'tin-roof': 'Tin Roof', 'otter-kitchen': 'Otter Kitchen', 'last-light': 'Last Light', edgework: 'Edgework', 'dry-tide': 'Dry Tide' };
+const GAMES = { brinehollow: 'Brinehollow', 'strait-lines': 'Strait Lines', 'tall-kampong': 'Tall Kampong', 'queue-number': 'Queue Number', 'kopi-putt': 'Kopi Putt', hornbill: 'Hornbill', lapis: 'Lapis', 'satay-four': 'Satay Four', 'paper-boat': 'Paper Boat', 'durian-drop': 'Durian Drop', postmark: 'Postmark', 'tin-roof': 'Tin Roof', 'otter-kitchen': 'Otter Kitchen', 'last-light': 'Last Light', edgework: 'Edgework', 'dry-tide': 'Dry Tide' };
 const home = document.getElementById('home'); let frame = null, was = '';
 const raw = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const read = k => { try { return JSON.parse(raw(k)) || {}; } catch (e) { return {}; } };
@@ -67,6 +70,9 @@ const num = n => Number(n || 0).toLocaleString();
 /* The games save under their own names in this browser; this only reads them. */
 const STATUS = {
   brinehollow: () => { const s = read('brinehollow.save.v1'); return s.cls ? `Level ${num(s.lvl)}, floor ${num(s.deep)} reached` : ''; },
+  'strait-lines': () => { const s = read('straitlines1'); return s.towns ? `Year ${num(Math.floor(s.t / 360) + 1)}, $${num(Math.round(s.money))}` : ''; },
+  'tall-kampong': () => { const s = read('tallkampong1'), n = (s.people || []).length; return s.cells ? `Day ${num(Math.floor(s.t / 24) + 1)}, ${num(n)} living there` : ''; },
+  'queue-number': () => { const s = read('queuenumber1'); return s.rooms ? `Day ${num(Math.floor(s.t / 24) + 1)}, ${num(s.cured)} cured` : ''; },
   'kopi-putt': () => { const s = read('kopiputt1'), n = Object.keys(s.holes || {}).length; return s.best ? `Best round ${num(s.best)}` : n ? `${n} of 12 holes` : ''; },
   hornbill: () => { const s = read('hornbill1'); return s.runs ? `Best ${num(s.best)}` : ''; },
   lapis: () => { const s = read('lapis1'), n = Math.max(0, ...(s.best || [])); return n ? `Best ${num(n)} layers` : ''; },

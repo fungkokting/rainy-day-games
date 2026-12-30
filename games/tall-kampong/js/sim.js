@@ -1,0 +1,119 @@
+/* Tall Kampong: the block and everyone in it. No drawing here, so it can be run and tested without a browser. */
+let G=null, ROUTES=new Map(), SHAFTS=[], STAIRS=[], notes=[], onChange=()=>{};
+const rr=(a,b)=>a+Math.random()*(b-a), one=a=>a[Math.random()*a.length|0], lim=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const rooms=()=>Object.values(G.rooms), room=id=>G.rooms[id], residents=()=>G.people.filter(p=>p.kind==='res');
+const hourNow=()=>G.t%24, dayNow=()=>Math.floor(G.t/24)+1, cellAt=(f,x)=>f<0||x<0||x>=W||f>=MAXF?0:G.cells[f][x];
+const has=(p,t)=>p.tr&&p.tr.includes(t), all=fn=>residents().forEach(fn), topFloor=()=>{ let t=0; for(let f=0;f<MAXF;f++) if(G.cells[f].some(Boolean)) t=f; return t; };
+function note(t,who){ notes.push({t,who}); G.log.unshift({t,d:dayNow(),h:hourNow()}); G.log.length=Math.min(G.log.length,40); }
+function earn(v,why){ G.money+=v; if(why){ G.book[why]=(G.book[why]||0)+v; } }
+
+/* ---------- building ---------- */
+function fresh(){ G={money:26000,t:7.5,cells:Array.from({length:MAXF},()=>Array(W).fill(0)),rooms:{},people:[],nid:1,level:1,log:[],book:{},last:{},cat:false,seen:{},nextEvent:58,maxPop:0}; G.cells[0].fill(-1);
+  const m=G.money; G.money=1e9; for(const [k,f,x] of [['kopi',0,2],['shop',0,12],['lift',3,9],['stairs',0,10],['studio',1,7],['studio',1,11],['stairs',1,10],['studio',2,7],['studio',2,11],['walk',2,10],['walk',3,10],['studio',3,11]]) build(k,f,x); G.money=m; let i=0; for(const r of rooms()) if(r.k==='studio'&&i++<3) moveIn(r,true); G.log=[]; notes=[]; G.book={}; relayout(); return G; }
+const free=(f,x)=>{ const c=cellAt(f,x); return x>=0&&x<W&&f>=0&&f<MAXF&&(c===0||c===-1); };
+const held=(f,x)=>f===0||cellAt(f-1,x)!==0;
+/* returns {ok, why, cost, f, x} for building k so that it covers this cell */
+function plan(k,f,x){
+  const d=DEFS[k]; if(f<0||f>=MAXF||x<0||x>=W) return {ok:false,why:'Outside the plot'};
+  if(k==='lift'){ if(!free(f,x)) return {ok:false,why:'Something is already there'}; let b=f; while(b>0&&free(b-1,x)) b--; const u=b>0?room(cellAt(b-1,x)):null; if(u&&u.k==='lift') return {ok:true,ext:u.id,f:b,to:f,x,cost:d.cost*(f-b+1)}; if(b>0&&!held(b,x)) return {ok:false,why:'Needs something underneath'}; if(b===f&&f===0) return {ok:false,why:'Tap a higher floor for the lift to reach'}; return {ok:true,f:b,to:f,x,cost:d.cost*(f-b+1)+3000}; }
+  let why='Does not fit here'; const tries=[]; for(let i=0;i<d.w;i++) tries.push(x-i); tries.sort((a,b)=>Math.abs(a+(d.w-1)/2-x)-Math.abs(b+(d.w-1)/2-x));
+  if(d.minF&&f<d.minF) return {ok:false,why:`Needs floor ${d.minF} or higher`};
+  for(const s of tries){ let ok=true; for(let i=0;i<d.w;i++){ if(!free(f,s+i)){ ok=false; break; } if(k==='walk'&&cellAt(f,s+i)===-1){ ok=false; why='There is a walkway already'; break; } if(!held(f,s+i)){ ok=false; why='Needs something underneath'; break; } } if(ok) return {ok:true,f,x:s,cost:d.cost}; } return {ok:false,why};
+}
+function build(k,f,x){ const p=plan(k,f,x); if(!p.ok) return p; if(p.cost>G.money) return {ok:false,why:'Not enough money'}; G.money-=p.cost; earn(0); G.book.Building=(G.book.Building||0)-p.cost;
+  const was=[]; const cover=(a,b)=>{ was.push([a,b,G.cells[a][b]]); };
+  if(k==='walk'){ cover(p.f,p.x); G.cells[p.f][p.x]=-1; G.undo={cost:p.cost,was}; relayout(); return p; }
+  if(p.ext){ const r=room(p.ext); for(let i=p.f;i<=p.to;i++){ cover(i,p.x); G.cells[i][p.x]=r.id; } G.undo={cost:p.cost,was,ext:r.id,top:r.top}; r.top=p.to; relayout(); return {...p,id:r.id}; }
+  const id=G.nid++, r={id,k,f:p.f,x:p.x,w:DEFS[k].w,cond:100,paint:id%6,rent:1,n:0,vac:0}; if(k==='lift'){ r.top=p.to; r.cars=[{y:p.f,dir:0,on:[],door:0}]; r.wait=3; for(let i=p.f;i<=p.to;i++){ cover(i,p.x); G.cells[i][p.x]=id; } } else for(let i=0;i<r.w;i++){ cover(p.f,p.x+i); G.cells[p.f][p.x+i]=id; }
+  G.rooms[id]=r; G.undo={cost:p.cost,was,id}; relayout(); return {...p,id}; }
+function undo(){ const u=G.undo; if(!u) return false; for(const [f,x] of u.was) if(cellAt(f+1,x)!==0&&!u.was.some(q=>q[0]===f+1&&q[1]===x)&&u.was.find(q=>q[0]===f&&q[1]===x)[2]===0) return false; if(u.id) evict(u.id); if(u.ext) room(u.ext).top=u.top; else if(u.id) delete G.rooms[u.id]; for(const [f,x,v] of u.was) G.cells[f][x]=v; G.money+=u.cost; G.book.Building+=u.cost; G.undo=null; relayout(); return true; }
+function evict(id){ const r=room(id); G.people=G.people.filter(p=>{ if(p.home===id){ gone(p); return false; } if(p.job===id){ p.job=0; if(p.kind==='wrk'){ gone(p); return false; } } return true; }); if(r&&r.k==='lift') for(const p of G.people) if(p.shaft===id){ p.f=Math.round(p.f); p.st='walk'; p.path=[]; p.shaft=0; } }
+function demolish(id){ const r=room(id); if(!r) return; evict(id); if(r.k==='lift') for(let f=r.f;f<=r.top;f++) G.cells[f][r.x]=-1; else for(let i=0;i<r.w;i++) G.cells[r.f][r.x+i]=-1; delete G.rooms[id]; earn(Math.round(DEFS[r.k].cost*.3),'Salvage'); G.undo=null; relayout(); }
+function clearWalk1(f,x){ if(f===0||cellAt(f,x)!==-1||cellAt(f+1,x)) return false; G.cells[f][x]=0; G.undo=null; relayout(); return true; }
+
+/* ---------- getting about ---------- */
+const contig=(f,a,b)=>{ if(f===0) return true; a=lim(Math.floor(a),0,W-1); b=lim(Math.floor(b),0,W-1); if(a>b) [a,b]=[b,a]; for(let x=a;x<=b;x++) if(!cellAt(f,x)) return false; return true; };
+function relayout(){ ROUTES.clear(); SHAFTS=rooms().filter(r=>r.k==='lift'); STAIRS=rooms().filter(r=>r.k==='stairs'&&cellAt(r.f+1,r.x));
+  const loud=rooms().filter(r=>DEFS[r.k].noise), child=rooms().some(r=>r.k==='child'); G.child=child;
+  for(const r of rooms()){ r.acc=r.k==='lift'||r.k==='stairs'||r.f===0||!!route(0,r.x,r.f,r.x+r.w/2); r.noise=0; if(DEFS[r.k].beds) for(const n of loud){ const gap=Math.max(n.x-(r.x+r.w),r.x-(n.x+n.w)); if(n.f===r.f&&gap<2||Math.abs(n.f-r.f)===1&&gap<0) r.noise+=DEFS[n.k].noise; } r.cared=rooms().some(c=>c.k==='care'&&(r.k==='lift'?c.f+5>=r.f&&c.f-5<=r.top:Math.abs(c.f-r.f)<=5)); }
+  for(const p of G.people) if(p.st==='walk'||p.st==='wait'){ if(p.shaft){ const s=room(p.shaft); if(s&&s.f<=p.f&&s.top>=p.f) continue; p.shaft=0; p.st='walk'; } p.f=Math.round(p.f); if(p.f>0&&!cellAt(p.f,Math.floor(p.x))){ p.f=0; } resend(p); }
+  onChange(); }
+/* Shortest way through walkways, stairs and lifts, as a list of legs */
+function route(f,x,f2,x2){ const key=f+','+Math.round(x)+','+f2+','+Math.round(x2); if(ROUTES.has(key)) return ROUTES.get(key); let out=null;
+  if(f===f2&&contig(f,x,x2)) out=[]; else { const N=[]; for(const s of SHAFTS) for(let i=s.f;i<=s.top;i++) N.push({r:s,f:i,x:s.x+.5}); for(const s of STAIRS) N.push({r:s,f:s.f,x:s.x+.5},{r:s,f:s.f+1,x:s.x+.5});
+    for(const n of N){ n.d=n.f===f&&contig(f,x,n.x)?Math.abs(n.x-x)/3:1e9; n.p=null; }
+    for(let k=0;k<N.length;k++){ let u=null; for(const n of N) if(!n.done&&n.d<1e9&&(!u||n.d<u.d)) u=n; if(!u) break; u.done=true; for(const v of N){ if(v.done) continue; let c=1e9; if(v.r===u.r&&v.f!==u.f) c=v.r.k==='lift'?3+Math.min(14,v.r.wait||3)*.8+Math.abs(v.f-u.f)*.4:2.6; else if(v.f===u.f&&v.r!==u.r&&contig(u.f,u.x,v.x)) c=Math.abs(u.x-v.x)/3; if(u.d+c<v.d){ v.d=u.d+c; v.p=u; } } }
+    let b=null,bd=1e9; for(const n of N) if(n.f===f2&&n.d<1e9&&contig(f2,n.x,x2)){ const d=n.d+Math.abs(n.x-x2)/3; if(d<bd){ bd=d; b=n; } }
+    if(b){ out=[]; let n=b; while(n){ const p=n.p; if(p&&p.r===n.r) out.unshift({t:n.r.k,id:n.r.id,x:n.x,to:n.f}); n=p; } } }
+  ROUTES.set(key,out); return out; }
+function send(p,goal){ // goal: {id} a room, {bench:x} the void deck, or {street:true}
+  leave(p); p.goal=goal; if(goal.id){ const r=room(goal.id); if(!r){ p.goal=null; p.st='idle'; return false; } r.n++; p.gx=r.x+rr(.35,r.w-.35); p.gf=r.f; } else if(goal.street){ p.gx=p.side<0?-5:W+5; p.gf=0; } else { p.gx=goal.bench; p.gf=0; } p.st='walk'; if(!resend(p)){ leave(p); p.st='idle'; p.stress=lim((p.stress||0)+4); return false; } return true; }
+function resend(p){ if(p.goal&&p.goal.id&&!room(p.goal.id)){ p.goal=null; p.st='idle'; return false; } if(!p.goal){ p.st='idle'; return false; } const w=route(p.f,p.x,p.gf,p.gx); if(!w) return false; p.path=[...w.map(l=>({...l})),{t:'end',x:p.gx}]; return true; }
+function leave(p){ if(p.goal&&p.goal.id){ const r=room(p.goal.id); if(r) r.n=Math.max(0,r.n-1); } p.goal=null; p.act=null; p.z=0; }
+function gone(p){ leave(p); for(const s of SHAFTS) for(const c of s.cars) c.on=c.on.filter(q=>q!==p); p.dead=true; }
+
+/* ---------- people ---------- */
+function person(kind,o={}){ const p={id:G.nid++,kind,f:0,x:0,z:0,side:Math.random()<.5?-1:1,st:'idle',path:[],goal:null,look:[Math.random(),Math.random(),Math.random()],lane:rr(0,1),stress:0,...o}; if(o.x===undefined) p.x=p.side<0?-5:W+5; G.people.push(p); return p; }
+function newRes(r,surname,age){ const tr=Object.keys(TRAITS).sort(()=>Math.random()-.5).slice(0,2); if(tr.includes('shy')&&tr.includes('chatty')) tr[tr.indexOf('shy')]='foodie'; return person('res',{name:one(GIVEN)+' '+surname,age,home:r.id,job:0,tr,need:{food:rr(55,85),rest:rr(60,90),fun:rr(45,75),social:rr(45,75)},mood:62,friends:{},low:0,since:dayNow()}); }
+function moveIn(r,quiet){ const s=one(FAMILY),k=r.k, ppl=[]; if(k==='family'){ ppl.push(newRes(r,s,30+Math.random()*18|0),newRes(r,s,30+Math.random()*18|0),newRes(r,s,4+Math.random()*9|0)); if(Math.random()<.5) ppl.push(newRes(r,s,4+Math.random()*9|0)); } else { ppl.push(newRes(r,s,22+Math.random()*50|0)); if(Math.random()<.4) ppl.push(newRes(r,s,22+Math.random()*50|0)); }
+  for(const p of ppl){ for(const q of ppl) if(p!==q) p.friends[q.id]=80; if(quiet){ p.f=r.f; p.x=r.x+rr(.4,r.w-.4); } p.side=ppl[0].side; send(p,{id:r.id}); if(quiet){ arrive(p); p.until=G.t+rr(.1,1); } } r.vac=0; if(!quiet) note(`${ppl.length>1?'The '+s+'s have':ppl[0].name+' has'} moved into floor ${r.f}`,ppl[0].id); }
+const isKid=p=>p.age<15, workDay=()=>dayNow()%7!==0, openNow=(d,h)=>!d.open||h>=d.open[0]&&h<d.open[1]-.3;
+function stay(p,h,act){ p.act=act; p.until=G.t+h; }
+function arrive(p){ p.st='in'; const g=p.goal; if(!g){ p.st='idle'; return; } if(g.street){ if(p.kind==='res'){ p.st='out'; } else { gone(p); p.kill=true; } return; }
+  if(g.bench!==undefined){ p.z=-rr(.6,2); stay(p,rr(.7,1.3),'bench'); return; } const r=room(g.id),d=DEFS[r.k]; p.z=-rr(.7,2.1); p.f=r.f;
+  if(p.kind==='wrk'&&r.id===p.job||p.kind==='res'&&r.id===p.job&&g.act==='work'){ p.act='work'; const h=hourNow(); p.until=G.t+Math.max(.3,(h<12?12+rr(0,.7):17.4+rr(0,1))-h); return; }
+  if(g.act==='sleep'){ p.act='sleep'; const h=hourNow(),w=6+p.look[0]*1.6; p.until=G.t+(h<w?w-h:24-h+w); return; } if(g.act==='school'){ p.act='school'; p.until=G.t+Math.max(.5,15.5+rr(0,1)-hourNow()); return; }
+  if(r.id===p.home){ stay(p,g.act==='cook'?.9:rr(.6,1.4),g.act||'home'); return; } stay(p,(d.stay||1)*rr(.85,1.2),'visit'); if(d.price){ earn(d.price,d.name); r.take=(r.take||0)+d.price; } }
+function bond(a,b,v){ if(!a||!b||a===b||a.kind!=='res'||b.kind!=='res') return; const was=a.friends[b.id]||0, n=lim(was+v*(a.tr.some(t=>b.tr.includes(t))?1.5:1)); a.friends[b.id]=b.friends[a.id]=n; if(was<35&&n>=35){ note(`${a.name} and ${b.name} are now friends`,a.id); a.heart=b.heart=3; } if(n>=96&&was<96&&a.home!==b.home&&!isKid(a)&&!isKid(b)&&Math.abs(a.age-b.age)<14){ const alone=p=>residents().filter(q=>q.home===p.home).length===1; if(alone(a)&&alone(b)&&room(a.home)&&DEFS[room(a.home).k].beds>1){ b.home=a.home; a.partner=b.id; b.partner=a.id; a.heart=b.heart=8; all(p=>p.need.social=lim(p.need.social+20)); note(`${a.name} and ${b.name} got married at the void deck and share a flat now`,a.id); } } }
+const friendsOf=p=>Object.entries(p.friends).filter(([i,v])=>v>=35).map(([i,v])=>({p:G.people.find(q=>q.id==i),v})).filter(o=>o.p).sort((a,b)=>b.v-a.v);
+/* What next? Weigh every open place by how much it would help right now */
+function decide(p){ const h=hourNow();
+  if(p.kind==='vis'){ send(p,{street:true}); return; }
+  if(p.kind==='wrk'){ const j=room(p.job); if(!j||!workDay()||h>=17.3||h<7){ p.job=0; send(p,{street:true})||(p.kill=true); return; } if(h>=12&&h<14&&!p.ate){ p.ate=true; const k=eatery(p); if(k&&Math.random()<.75){ send(p,{id:k.id}); return; } } send(p,{id:j.id})||(p.until=G.t+.3,p.st='hold'); return; }
+  const kid=isKid(p), home=room(p.home); if(!home){ p.kill=true; return; } const late=h>=(kid?20.5:22.2+p.look[1]*1.3)||h<5.6; if(p.need.rest<14||late){ if(!send(p,{id:p.home,act:'sleep'})) hold(p); return; }
+  if(workDay()&&!p.asked){ if(kid&&h>=7.3&&h<11){ const c=rooms().find(r=>r.k==='child'&&r.acc&&r.n<DEFS.child.cap); c?send(p,{id:c.id,act:'school'}):goOut(p,15.3+rr(0,1.2)); return; } if(!kid&&p.age<66&&(h>=8.2&&h<11.5||h>=13&&h<16&&p.job)){ if(p.job&&room(p.job)){ send(p,{id:p.job,act:'work'})||hold(p); } else goOut(p,17+rr(0,1.8)); return; } }
+  p.asked=false; let best=null,bs=7; const pull=(n,v)=>v*Math.pow((100-p.need[n])/100,1.5)*(TRAITS[p.tr[0]][n]||1)*(TRAITS[p.tr[1]][n]||1);
+  const consider=(goal,eff,hrs,f,x,mul=1)=>{ let s=0; for(const n in eff) s+=n==='calm'?eff[n]*hrs*p.stress/130:pull(n,Math.min(eff[n]*hrs,100-p.need[n]+12)); s=s*mul-Math.abs(f-p.f)*.45-Math.abs(x-p.x)*.12+rr(0,5); if(s>bs){ bs=s; best=goal; } };
+  for(const r of rooms()){ const d=DEFS[r.k]; if(!d.eff||!r.acc||!openNow(d,h)||r.n>=d.cap) continue; if(kid&&r.k==='gym') continue; consider({id:r.id},d.eff,d.stay,r.f,r.x,(p.tr.some(t=>TRAITS[t].like===r.k)?1.6:1)*(r.cond<35?.55:1)); }
+  consider({id:p.home,act:'cook'},{food:48},.9,home.f,home.x,.8); consider({id:p.home,act:'home'},{rest:11,fun:7},1.1,home.f,home.x); if(h>7&&h<22.5) consider({bench:rr(0,W)},{social:22,fun:9},1,0,10);
+  if(!best||!send(p,best)) send(p,{id:p.home,act:'home'})||hold(p); }
+const hold=p=>{ p.st='hold'; p.until=G.t+.4; };
+function goOut(p,till){ p.back=till; send(p,{street:true})||hold(p); }
+function eatery(p){ return rooms().filter(r=>DEFS[r.k].eff&&DEFS[r.k].eff.food&&r.acc&&r.n<DEFS[r.k].cap&&openNow(DEFS[r.k],hourNow())).sort((a,b)=>Math.abs(a.f-p.f)-Math.abs(b.f-p.f))[0]; }
+function ask(p,what){ if(!p||p.kind!=='res'||p.st==='ride'||p.st==='out') return false; p.shaft=0; p.asked=true; if(what==='rest') return send(p,{id:p.home,act:'home'}); if(what==='friend'){ const f=friendsOf(p).map(o=>o.p).find(q=>q.st==='in'&&q.goal&&q.goal.id&&DEFS[room(q.goal.id).k].eff); if(f) return send(p,{id:f.goal.id}); return send(p,{bench:rr(4,16)}); }
+  const n=what==='eat'?'food':'fun', o=rooms().filter(r=>{ const d=DEFS[r.k]; return d.eff&&d.eff[n]&&r.acc&&openNow(d,hourNow())&&r.n<d.cap; }).sort((a,b)=>DEFS[b.k].eff[n]-DEFS[a.k].eff[n]-(Math.abs(b.f-p.f)-Math.abs(a.f-p.f))*2)[0]; return o?send(p,{id:o.id}):what==='eat'?send(p,{id:p.home,act:'cook'}):send(p,{bench:rr(4,16)}); }
+function stepPerson(p,dt,dh){
+  if(p.heart>0) p.heart-=dt;
+  if(p.st==='walk'){ const l=p.path[0]; if(!l){ if(!resend(p)){ leave(p); p.st='idle'; } return; } const dx=l.x-p.x, s=3*dt*(p.age>65?.7:1); if(Math.abs(dx)>s){ p.x+=Math.sign(dx)*s; p.face=Math.sign(dx); } else { p.x=l.x; if(l.t==='end'){ p.path=[]; arrive(p); } else if(l.t==='stairs'){ p.st='climb'; p.from=p.f; p.k=0; } else { p.st='wait'; p.shaft=l.id; p.to=l.to; p.w=0; } } }
+  else if(p.st==='climb'){ p.k+=dt/1.7; p.f=p.from+(p.path[0].to-p.from)*Math.min(1,p.k); if(p.k>=1){ p.f=p.path[0].to; p.path.shift(); p.st='walk'; p.stress=lim(p.stress+.5); } }
+  else if(p.st==='wait'){ p.w+=dt; if(p.w>5) p.stress=lim(p.stress+dt*.55*(has(p,'rush')?1.6:has(p,'calm')?.55:1)); if(!room(p.shaft)){ p.shaft=0; p.st='walk'; resend(p); } }
+  else if(p.st==='in'){ const r=p.goal&&p.goal.id?room(p.goal.id):null; if(p.need){ const e=p.act==='visit'&&r?DEFS[r.k].eff:p.act==='sleep'?{rest:11*(r&&r.noise?Math.max(.45,1-r.noise*.17*(has(p,'light')?1.8:1)):1),food:3.2,fun:3,social:2.2,calm:6}:p.act==='cook'?{food:55}:p.act==='bench'?{social:22,fun:9}:p.act==='work'?{social:4}:p.act==='school'?{social:12,fun:9,food:9}:{rest:11,fun:7}; for(const n in e) if(n==='calm') p.stress=lim(p.stress-e[n]*dh); else p.need[n]=lim(p.need[n]+e[n]*dh); } if(G.t>=p.until){ if(p.kind==='res'&&(p.act==='visit'||p.act==='bench'||p.act==='work')){ const o=G.people.filter(q=>q!==p&&q.st==='in'&&q.kind==='res'&&q.home!==p.home&&(r?q.goal&&q.goal.id===r.id:q.act==='bench')); if(o.length) bond(p,one(o),rr(5,11)*(has(p,'chatty')?1.4:has(p,'shy')?.7:1)); } decide(p); } }
+  else if(p.st==='out'){ if(p.need){ p.need.food=lim(p.need.food+4.4*dh); p.need.social=lim(p.need.social+3.4*dh); } const h=hourNow(); if(h>=(p.back||17)||h<3){ p.side=Math.random()<.5?-1:1; p.x=p.side<0?-5:W+5; p.f=0; p.goal=null; decide(p); } }
+  else if(p.st==='hold'){ if(G.t>=p.until) decide(p); } else if(p.st==='idle') decide(p);
+  if(p.need&&p.st!=='gone'){ p.need.food=lim(p.need.food-5*dh); p.need.rest=lim(p.need.rest-4*dh); p.need.fun=lim(p.need.fun-3.6*dh); p.need.social=lim(p.need.social-3*dh); p.stress=lim(p.stress-2.2*dh); }
+}
+function target(p){ const r=room(p.home),v=Object.values(p.need),d=r?DEFS[r.k]:{}; return lim((v.reduce((a,b)=>a+b)/4)*.62+Math.min(...v)*.2+20-p.stress*.42-(r?r.noise*3.2*(has(p,'light')?1.8:has(p,'calm')?.6:1):0)+(r?[7,0,-15][r.rent]:0)+Math.min(10,friendsOf(p).length*2.4)+(r?(r.cond-75)*.12:0)+(p.job?4:0)+(G.cat?2:0)-(isKid(p)||!r||r.k!=='family'?0:G.child?-4:G.level>3?6:0)-(d.beds===3?6:0)); }
+function thought(p){ const r=room(p.home); if(p.st==='wait'&&p.w>6) return 'This lift is taking for ever.'; if(p.stress>55) return 'I spend half my life waiting for the lift.'; const n=Object.entries(p.need).sort((a,b)=>a[1]-b[1])[0]; if(n[1]<30) return {food:'I am starving. Is anywhere open?',rest:r&&r.noise>1?'I cannot sleep with that racket next door.':'I need to lie down.',fun:'Nothing to do in this block.',social:'I have not talked to anyone all day.'}[n[0]]; if(r&&r.rent===2) return 'The rent here is a bit much.'; if(r&&r.noise>2) return 'My neighbours are so loud.'; if(r&&r.cond<40) return 'Somebody should fix up my flat.'; if(p.act==='work') return 'Is it six o’clock yet?'; if(p.act==='sleep') return 'Zzz'; if(p.act==='school') return 'We are making a volcano today!'; const f=friendsOf(p).filter(o=>o.p.home!==p.home); if(f.length&&p.id%2) return `I should ask ${f[0].p.name.split(' ')[0]} out for kopi.`; return p.mood>75?'I love living here.':p.mood>55?'Not a bad place, this.':'I have lived in better blocks.'; }
+
+/* ---------- lifts ---------- */
+const CAP=7; function stepLifts(dt){ for(const s of SHAFTS){ const q=G.people.filter(p=>p.st==='wait'&&p.shaft===s.id), broke=s.cond<8; for(const c of s.cars){ if(c.door>0){ c.door-=dt; continue; } if(broke&&!c.on.length) continue;
+    const at=Math.abs(c.y-Math.round(c.y))<.02, y=Math.round(c.y); if(at){ let open=false; for(const p of c.on.slice()) if(p.to===y){ c.on.splice(c.on.indexOf(p),1); p.f=y; p.x=s.x+.5; p.shaft=0; p.st='walk'; p.path.shift(); if(!p.path.length) resend(p); open=true; }
+      for(const p of q) if(p.st==='wait'&&p.f===y&&c.on.length<CAP){ const d=Math.sign(p.to-y); if(!c.on.length&&!q.some(o=>o.st==='wait'&&Math.sign(o.f-y)===c.dir&&c.dir)||!c.dir||d===c.dir||!c.on.length&&d){ if(p.to<s.f||p.to>s.top){ p.shaft=0; p.st='walk'; resend(p); continue; } if(!c.on.length) c.dir=d; if(d!==c.dir) continue; c.on.push(p); p.st='ride'; s.wait=s.wait*.94+p.w*.06; open=true; } } if(open){ c.y=y; c.door=.55; continue; } }
+    let to=null; const ahead=c.on.map(p=>p.to); if(c.on.length){ if(c.on.length<CAP) for(const p of q) if(p.st==='wait'&&Math.sign(p.to-p.f)===c.dir&&(p.f-c.y)*c.dir>.02) ahead.push(p.f); to=c.dir>0?Math.min(...ahead):Math.max(...ahead); } else { let bd=1e9; for(const p of q){ if(p.st!=='wait') continue; const d=Math.abs(p.f-c.y)-p.w*.25; if(s.cars.some(o=>o!==c&&!o.on.length&&o.tgt===p.f&&Math.abs(o.y-p.f)<=Math.abs(c.y-p.f))) continue; if(d<bd){ bd=d; to=p.f; } } if(to===null){ const i=s.cars.indexOf(c), h=hourNow(), rest=i===0||h<10?s.f:Math.round((s.f+s.top)/2); if(Math.abs(c.y-rest)>.02) to=rest; else { c.dir=0; c.y=rest; } } }
+    c.tgt=to; if(to!==null){ const st=(2.1+G.level*.18)*dt; const d=to-c.y; c.dir=Math.sign(d)||c.dir; c.y=Math.abs(d)<=st?to:c.y+Math.sign(d)*st; } for(const p of c.on){ p.f=c.y; p.x=s.x+.5; } } } }
+
+/* ---------- the hours and days ---------- */
+function hourly(h){ const P=residents(); G.mood=P.length?P.reduce((a,p)=>a+p.mood,0)/P.length:60; const rep=lim((G.mood-25)/55,0.05,1.15);
+  for(const r of rooms()){ const d=DEFS[r.k]; r.cond=lim(r.cond+(r.cared?2.2:0)-(r.k==='lift'?.32:.2)-(r.n?.12:0)); if(r.k==='lift') r.wait*=.985; if(r.k==='lift'&&r.cond<8&&!r.told){ r.told=true; note(`The lift on column ${r.x+1} has broken down. Repair it or build a caretaker`); } if(r.cond>30) r.told=false;
+    if(d.beds&&r.acc&&h>=8&&h<20&&!P.some(p=>p.home===r.id)){ r.vac++; const want=[.5,.3,.12][r.rent]*rep*(r.k==='loft'?(G.mood>66?.7:.15):1)*(r.cond<35?.3:1); if(Math.random()<want) moveIn(r); }
+    if(d.jobs&&r.acc&&workDay()&&h>=7&&h<=9){ if(h===7){ for(const p of P) if(!p.job&&!isKid(p)&&p.age<64&&p.st!=='out'&&Math.random()<.22&&G.people.filter(q=>q.job===r.id).length<Math.ceil(d.jobs*.6)){ p.job=r.id; note(`${p.name} found a job at the ${d.name.toLowerCase()} on floor ${r.f}`,p.id); } r.gap=d.jobs-G.people.filter(q=>q.job===r.id).length; r.fill=d.jobs-r.gap; } const n=Math.ceil((r.gap||0)/(10-h)); for(let i=0;i<n&&r.gap>0;i++){ r.gap--; if(Math.random()<.6+rep*.35){ const p=person('wrk',{job:r.id}); p.st='hold'; p.until=G.t+rr(0,.95); r.fill++; } } }
+    if(d.vis&&r.acc&&openNow(d,h)&&G.people.length<330){ let n=d.vis*rep*(h>=11&&h<14||h>=18&&h<21?1.7:.8)/(1+rooms().filter(q=>q.k===r.k).length*.22); while(n>0){ if(Math.random()<n&&r.n<d.cap){ const p=person('vis'); if(send(p,{id:r.id})){} else p.kill=true; } n--; } } }
+  for(const p of P){ if(p.mood<27) p.low++; else p.low=Math.max(0,p.low-1); }
+  if(h===8) daily(); if(h===20){ const by={}; for(const p of P) (by[p.home]=by[p.home]||[]).push(p); for(const id in by){ const f=by[id]; if(f.reduce((a,p)=>a+p.low,0)/f.length>16){ note(`${f.length>1?'The '+f[0].name.split(' ').pop()+'s have':f[0].name+' has'} moved out, unhappy with ${Object.entries(f[0].need).sort((a,b)=>a[1]-b[1])[0][1]<30?'life here':f[0].stress>40?'the lifts':'the flat'}`); for(const p of f){ p.home=0; p.kill=true; } } } }
+  if(G.t>G.nextEvent&&h>9&&h<20&&!G.event){ G.nextEvent=G.t+rr(48,84); const o=EVENTS.filter(e=>!(e.once&&G.seen[e.k])&&e.k!==G.lastEvent); const e=one(o); G.seen[e.k]=1; G.lastEvent=e.k; G.event=e.k; }
+  const L=LEVELS[G.level]; G.maxPop=Math.max(G.maxPop,P.length); if(L&&P.length>=L.pop&&G.mood>=50){ G.level++; earn(1500+G.level*1000,'Town council award'); G.up=G.level; } }
+function daily(){ let rent=0,work=0,up=0; for(const r of rooms()){ const d=DEFS[r.k]; up+=(d.up||0)*(r.k==='lift'?r.top-r.f+1:1)+(r.k==='lift'?(r.cars.length-1)*60:0); if(d.beds&&G.people.some(p=>p.home===r.id)) rent+=d.rent*[.75,1,1.35][r.rent]; if(d.jobs){ work+=d.rent*Math.min(1,(r.fill||0)/d.jobs); } r.took=r.take||0; r.take=0; } earn(Math.round(rent),'Flat rent'); earn(Math.round(work),'Office rent'); earn(-up,'Upkeep'); G.last=G.book; G.book={}; G.newDay=true; }
+function tick(dt){ const dh=dt/HOUR,h0=Math.floor(G.t); G.t+=dh; for(const p of G.people) stepPerson(p,dt,dh); stepLifts(dt); if(G.people.some(p=>p.kill)){ for(const p of G.people) if(p.kill) gone(p); G.people=G.people.filter(p=>!p.kill); } G.mt=(G.mt||0)+dh; if(G.mt>.1){ for(const p of G.people) if(p.kind==='res') p.mood+=(target(p)-p.mood)*Math.min(1,G.mt*.35); G.mt=0; } if(Math.floor(G.t)!==h0) hourly(Math.floor(G.t)%24); }
+function pack(){ return {...G,undo:null,people:residents().map(p=>({...p,path:[],goal:null,shaft:0,st:'idle'})),rooms:Object.fromEntries(rooms().map(r=>[r.id,{...r,n:0,cars:r.cars&&r.cars.map(c=>({y:r.f,dir:0,on:[],door:0}))}]))}; }
+function unpack(o){ G=JSON.parse(JSON.stringify(o)); for(const p of G.people){ const r=room(p.home); p.f=r?r.f:0; p.x=r?r.x+r.w/2:0; p.z=0; } relayout(); return G; }
+if(typeof module!=='undefined') module.exports={fresh,build,plan,tick,pack,unpack,demolish,undo,ask,get G(){return G},residents,rooms,route,topFloor,note:()=>notes};

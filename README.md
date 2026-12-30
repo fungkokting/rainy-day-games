@@ -1,10 +1,13 @@
 # Rainy Day Games
 
-Thirteen browser games in one web app, seven of them in 3D. Pick one from the home screen, and use the grid button in any game's menu to come back.
+Sixteen browser games in one web app, ten of them in 3D. Pick one from the home screen, and use the grid button in any game's menu to come back.
 
 | Game | What it is | Ages |
 |---|---|---|
 | Brinehollow (3D) | A dungeon crawl for loot: nine random floors, three heroes, three bosses and a town | 14 and up |
+| Strait Lines (3D) | A transport tycoon: join up tropical islands with buses, lorries, trains and ferries | Any |
+| Tall Kampong (3D) | Stack a block of flats and look after the residents, each with needs, moods and jobs | Any |
+| Queue Number (3D) | Run a neighbourhood clinic: build rooms, hire staff, cure silly complaints | Any |
 | Kopi Putt (3D) | Mini golf on a coffee shop table: 12 holes, 1 to 4 players on one phone | Any |
 | Hornbill (3D) | Fly through rings between limestone islands before time runs out | Any |
 | Lapis (3D) | Stack layers of kueh; whatever hangs over is cut off | Any |
@@ -34,17 +37,18 @@ To try it on a computer, run `python3 -m http.server` in this folder and open ht
 |---|---|
 | `index.html` | The home screen. Opens a game in a full-screen frame and gives it an address such as `#edgework` |
 | `home.js` | The "All games" button added to each game's menu |
-| `kit.js` | Saving, sound and random numbers, shared by the eight newer games |
+| `kit.js` | Saving, sound and random numbers, shared by Paper Boat, Postmark, Durian Drop, Tin Roof, Kopi Putt, Hornbill, Lapis and Satay Four |
 | `kit3d.js`, `kit3d.css` | The view, model building, panels and page style shared by Kopi Putt, Hornbill, Lapis and Satay Four |
+| `simkit.js`, `simkit.css` | The view, touch controls, panels, sound, saving and page style shared by Strait Lines, Tall Kampong and Queue Number |
 | `lib/three.min.js` | The three.js 3D library, version 0.188.0, cut down to the parts used (MIT) |
-| `lib/three-r128.min.js` | The full three.js release 128, used only by Brinehollow (MIT) |
+| `lib/three-r128.min.js` | The full three.js release 128, used by Brinehollow, Strait Lines, Tall Kampong and Queue Number (MIT) |
 | `games/<name>/` | One folder per game. Each also works when opened directly |
 | `art/` | Poster pictures, taken from the games |
 | `sw.js`, `manifest.webmanifest` | Offline use and installing |
 
 To add a game: put it in `games/<name>/`, load `home.js` in its menu, then add a poster and a line in `GAMES` and `STATUS` in `index.html`, and list its files in `sw.js`.
 
-In the eight newer games the rules are kept apart from the drawing, so they can be checked without a browser: `node games/paper-boat/bot.js` steers 240 canals and `node games/durian-drop/bot.js` plays 60 crates. Kopi Putt, Hornbill, Lapis and Satay Four each have a `bot.js` too, which checks the holes can be finished, the flights are fair and the difficulty is sensible. `node games/postmark/make-levels.js` makes new puzzle boards and solves each one.
+In the eight games that share `kit.js` the rules are kept apart from the drawing, so they can be checked without a browser: `node games/paper-boat/bot.js` steers 240 canals and `node games/durian-drop/bot.js` plays 60 crates. Kopi Putt, Hornbill, Lapis and Satay Four each have a `bot.js` too, which checks the holes can be finished, the flights are fair and the difficulty is sensible. `node games/postmark/make-levels.js` makes new puzzle boards and solves each one.
 
 Edgework has rules tests: `node --test games/edgework/test/rules.test.js`.
 

@@ -1,7 +1,10 @@
 // Fresh copy when online, saved copy when offline. Raise the number in C when the file list changes.
-const C = 'rainy-day-4', F = ['./', 'index.html', 'home.js', 'kit.js', 'kit3d.js', 'kit3d.css', 'lib/three.min.js', 'lib/three-r128.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
+const C = 'rainy-day-5', F = ['./', 'index.html', 'home.js', 'kit.js', 'kit3d.js', 'kit3d.css', 'simkit.js', 'simkit.css', 'lib/three.min.js', 'lib/three-r128.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'art/otter-kitchen.webp', 'art/last-light.webp', 'art/edgework.webp', 'art/dry-tide.webp',
   'art/brinehollow.webp', 'games/brinehollow/index.html', 'games/brinehollow/js/data.js', 'games/brinehollow/js/art.js', 'games/brinehollow/js/world.js', 'games/brinehollow/js/game.js', 'games/brinehollow/js/ui.js',
+  'art/strait-lines.webp', 'games/strait-lines/index.html', 'games/strait-lines/js/data.js', 'games/strait-lines/js/sim.js', 'games/strait-lines/js/view.js',
+  'art/tall-kampong.webp', 'games/tall-kampong/index.html', 'games/tall-kampong/js/data.js', 'games/tall-kampong/js/sim.js', 'games/tall-kampong/js/view.js',
+  'art/queue-number.webp', 'games/queue-number/index.html', 'games/queue-number/js/data.js', 'games/queue-number/js/sim.js', 'games/queue-number/js/view.js',
   'art/kopi-putt.webp', 'games/kopi-putt/index.html', 'games/kopi-putt/rules.js', 'games/kopi-putt/game.js',
   'art/hornbill.webp', 'games/hornbill/index.html', 'games/hornbill/rules.js', 'games/hornbill/game.js',
   'art/lapis.webp', 'games/lapis/index.html', 'games/lapis/rules.js', 'games/lapis/game.js',
