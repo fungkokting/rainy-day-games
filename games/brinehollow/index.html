@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Brinehollow</title>
+<meta name="claude:search" content="Brinehollow is a dark 3D action role-playing game in the browser, a dungeon crawler and loot hunt in the spirit of 1990s hack-and-slash classics. Pick one of three heroes, ride a mine lift down nine random floors of a flooded salt mine, fight monsters and three bosses, collect gear, level up and trade in town. Lantern-lit salt-pink, teal and brass scenes seen from above.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Grenze:wght@400;500;600&display=swap">
+<style>
+:root{--deep:#10201f;--slate:#1b3130;--line:#3f5f5b;--salt:#f4e6dd;--dim:#b3c0ba;--rose:#ee947e;--teal:#5fc4b6;--brass:#dcae62;--title:'Grenze Gotisch',Georgia,serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}body{margin:0;overflow:hidden;color-scheme:dark;background:var(--deep);color:var(--salt);font:500 17px/1.4 Grenze,Georgia,serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+canvas{display:block}#view,#over{position:fixed;inset:0;width:100%;height:100%}#over{pointer-events:none}
+button{font:inherit;color:inherit;background:var(--slate);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:6px 14px;cursor:pointer;touch-action:manipulation}
+button:hover{border-color:var(--salt)}button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}button:disabled{opacity:.42;cursor:default}
+button.go{background:var(--rose);border-color:var(--rose);color:#2a100a;font-weight:600}svg{width:100%;height:100%;display:block}[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--title);font-weight:700;margin:0;line-height:1.05}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}#labels button{position:absolute;left:0;top:0;min-height:26px;padding:0 8px;font-size:15px;line-height:24px;white-space:nowrap;background:#0d1a19d9;border-color:#ffffff30;pointer-events:auto}
+#fade{position:fixed;inset:0;background:var(--deep);pointer-events:none;opacity:0;transition:opacity .3s}#fade.on{opacity:1}
+#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 130px 30px #d8492e}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<canvas id="view"></canvas><canvas id="over"></canvas><div id="hurt"></div><div id="labels"></div>
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}#hud button{pointer-events:auto}
+#foe{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(380px,48vw);text-align:center;text-shadow:0 1px 3px #000}#foe b{font:700 23px/1 var(--title)}#foe small{display:block;font-size:14px;color:var(--dim)}#foe i{display:block;height:9px;margin-top:5px;background:#0009;border:1px solid #ffffff38}#foe i span{display:block;height:100%;background:var(--rose)}
+#place{position:absolute;top:12px;right:14px;text-align:right;text-shadow:0 1px 3px #000}#place b{font:500 21px/1 var(--title);display:block}#place span{font-size:15px;color:var(--dim)}
+#mini{position:absolute;top:58px;right:14px;width:150px;height:150px;opacity:.86}
+#bar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:flex-end;gap:12px}
+.gauge{width:clamp(120px,19vw,230px)}.gauge div{height:24px;background:#071110e0;border:1px solid var(--line);position:relative;overflow:hidden}.gauge div i{position:absolute;inset:0;transform-origin:left;background:linear-gradient(#ffab95,#c95841)}.gauge.f div i{background:linear-gradient(#8be8da,#2c8d83);transform-origin:right}.gauge span{position:absolute;inset:0;text-align:center;font-size:15px;line-height:22px;text-shadow:0 1px 2px #000,0 0 3px #000}
+#xp{position:absolute;left:0;right:0;bottom:0;height:5px;background:#071110}#xp i{display:block;height:100%;background:var(--brass);transform-origin:left}
+#skills{display:flex;gap:6px}.sk{width:54px;height:54px;min-height:0!important;padding:11px;position:relative;color:var(--salt);background:#142624f0}.sk kbd{position:absolute;left:4px;top:0;font:500 13px Grenze,serif;color:var(--dim)}.sk em{position:absolute;right:4px;bottom:0;font:600 15px/1.2 Grenze,serif;color:var(--salt);text-shadow:0 0 3px #000}.sk u{position:absolute;inset:0;background:#081312cc;transform-origin:bottom;transform:scaleY(0)}.sk.off{opacity:.38}.sk.low{color:#7c8d88}.sk.life{color:var(--rose)}.sk.foc{color:var(--teal)}
+#tools{position:absolute;left:14px;top:12px;display:flex;gap:6px}#tools button{width:44px;height:44px;padding:10px;background:#142624d9;position:relative}#tools .dot::after{content:'';position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:var(--rose)}
+#prompt{position:absolute;left:50%;bottom:98px;transform:translateX(-50%);background:var(--salt);color:#22302e;border:0;font-weight:600;white-space:nowrap}
+#goal{position:absolute;left:14px;top:64px;max-width:min(300px,42vw);font-size:16px;color:var(--salt);text-shadow:0 1px 3px #000}
+#toast{position:absolute;left:0;right:0;top:23%;text-align:center;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .4s}#toast.on{opacity:1}#toast h2{font-size:clamp(32px,6vw,52px)}#toast p{margin:4px 16px;font-size:18px}
+#log{position:absolute;left:14px;bottom:16px;width:min(270px,24vw);font-size:15px;text-shadow:0 1px 3px #000}#log div{opacity:.95}
+#pad,#hit{display:none}
+.touch kbd,.touch #log{display:none}
+.touch #bar{left:14px;top:62px;bottom:auto;transform:none;flex-direction:column;align-items:flex-start;gap:3px}.touch .gauge{width:min(180px,44vw)}.touch .gauge div{height:19px}.touch .gauge span{line-height:17px;font-size:14px}.touch .gauge.f div i{transform-origin:left}.touch #goal{top:110px;max-width:44vw}
+.touch #mini{width:104px;height:104px;top:54px}
+.touch #skills{position:fixed;right:0;bottom:0;width:0;height:0}.touch .sk{position:absolute;border-radius:50%;width:54px;height:54px;padding:14px}.touch .sk u{border-radius:50%}
+.touch .sk:nth-child(1){right:112px;bottom:22px}.touch .sk:nth-child(2){right:104px;bottom:86px}.touch .sk:nth-child(3){right:60px;bottom:134px}.touch .sk:nth-child(4){right:-1px;bottom:144px;right:2px}.touch .sk:nth-child(5){right:2px;bottom:212px}.touch .sk:nth-child(6){right:64px;bottom:200px}
+.touch #hit{display:block;position:absolute;right:16px;bottom:34px;width:88px;height:88px;border-radius:50%;padding:22px;background:#c95841e6;border-color:#ffc4b4;touch-action:none}
+.touch #pad{display:block;position:absolute;width:112px;height:112px;margin:-56px;border-radius:50%;border:2px solid #ffffff4d;background:#0a1615a6;left:86px;bottom:92px;top:auto;margin:0;transform:translate(-50%,50%)}#pad i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:var(--salt);opacity:.8}
+.touch #prompt{bottom:286px}
+@media(max-width:560px){#foe{top:176px;width:62vw}#place b{font-size:19px}#toast{top:34%}}
+@media(max-height:460px){.touch #prompt{bottom:24px}.touch #mini{width:92px;height:92px}.touch .sk:nth-child(5){right:122px;bottom:150px}.touch .sk:nth-child(6){right:180px;bottom:90px}}
+</style>
+<div id="hud" hidden>
+  <div id="tools"><button id="b-bag" aria-label="Pack and gear"></button><button id="b-hero" aria-label="Hero and skills"></button><button id="b-home" aria-label="Fire a recall flare"></button><button id="b-menu" aria-label="Menu"></button></div>
+  <div id="goal"></div><div id="foe" hidden><b></b><small></small><i><span></span></i></div>
+  <div id="place"><b></b><span></span></div><canvas id="mini" width="300" height="300"></canvas>
+  <div id="log"></div><div id="toast"><h2></h2><p></p></div>
+  <div id="bar"><div class="gauge l"><div><i></i><span></span></div></div><div id="skills"></div><div class="gauge f"><div><i></i><span></span></div></div></div>
+  <button id="prompt" hidden></button><div id="pad"><i></i></div><button id="hit" aria-label="Attack"></button><div id="xp"><i></i></div>
+</div>
+<style>
+.sheet{position:fixed;top:0;bottom:0;right:0;width:min(560px,100%);background:var(--slate);border-left:1px solid var(--line);display:flex;flex-direction:column;touch-action:pan-y}
+.sheet header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--deep)}.sheet h2{font-size:32px;flex:1}.sheet header span{color:var(--brass);font-size:18px}
+.sheet main{overflow-y:auto;padding:14px 16px 26px;flex:1;-webkit-overflow-scrolling:touch}.sheet h3{font-size:23px;margin:18px 0 8px}
+.worn{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.cells{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.cell{aspect-ratio:1;min-height:0;padding:17%;background:#0f1f1e;position:relative;border-width:2px}.cell.sel{outline:2px solid var(--salt);outline-offset:1px}.cell small{position:absolute;left:0;right:0;bottom:1px;font-size:13px;line-height:1;color:var(--dim)}.cell sup{position:absolute;right:4px;top:3px;font-size:14px;line-height:1;color:var(--teal)}
+.info{background:#0f1f1e;padding:12px 14px;margin-top:12px;min-height:120px}.info h3{margin:0;font-size:24px}.info p{margin:2px 0}.info .u{color:var(--teal)}.info .d{color:var(--rose)}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.st{display:grid;grid-template-columns:88px 34px 1fr 48px;align-items:center;gap:8px;padding:4px 0}.st small{color:var(--dim);font-size:15px;line-height:1.2}.st b{font-size:22px}.st button{padding:0;font-size:22px}
+.skrow{display:grid;grid-template-columns:44px 1fr 48px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.skrow i{width:44px;height:44px;padding:8px;background:#0f1f1e;color:var(--rose)}.skrow b{font-size:19px}.skrow p{margin:0;font-size:16px;color:var(--dim);line-height:1.25}.skrow button{padding:0;font-size:22px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px 16px;font-size:16px}.facts b{float:right}
+.say{font-size:20px;line-height:1.4;margin:6px 0 14px}
+#title{position:fixed;inset:0;overflow-y:auto;touch-action:pan-y;background:linear-gradient(#10201f00 0,#10201f80 42%,#10201fee 76%);display:flex;flex-direction:column;justify-content:space-between;padding:clamp(18px,5vh,54px) 16px 18px;gap:20px}
+#title .top{text-align:center;text-shadow:0 3px 18px #000c}#title h1{font-size:clamp(58px,13vw,120px);line-height:.85}#title .top p{margin:12px auto 0;max-width:34ch;font-size:19px}
+#pickers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(980px,100%);margin:0 auto}
+#pickers button{display:grid;grid-template-columns:42% 1fr;padding:0;text-align:left;overflow:hidden;background:#152927ee;align-items:end}#pickers img{width:100%;height:clamp(120px,24vh,190px);object-fit:cover;object-position:50% 30%;background:radial-gradient(#476661,#1b3130 72%)}#pickers div{padding:12px}#pickers b{font:700 27px/1 var(--title);display:block}#pickers span{font-size:16px;line-height:1.25;color:var(--dim);display:block;margin-top:4px}
+#title .foot{text-align:center;font-size:15px;color:var(--dim)}#cont{display:block;margin:0 auto;min-width:240px;font-size:20px}
+#load{height:8px;width:220px;margin:16px auto 0;background:#0008}#load i{display:block;height:100%;width:8%;background:var(--rose)}
+.modal{position:fixed;inset:0;background:#0b1615d9;display:grid;place-items:center;padding:20px;text-align:center}.modal>div{max-width:430px}.modal h2{font-size:48px;margin-bottom:10px}.modal p{font-size:19px;margin:0 0 18px}.modal button{min-width:200px;margin:4px}
+@media(max-width:720px){#title .top{padding-top:48px}#pickers{grid-template-columns:1fr;gap:8px}#pickers button{grid-template-columns:96px 1fr;align-items:center}#pickers img{height:98px}#pickers div{padding:8px 12px}}
+</style>
+<section id="title"><div class="top"><h1>Brinehollow</h1><p id="tag">The mine under Saltgate filled with the sea a year ago. Something is still ringing the shift bell.</p><div id="load"><i></i></div></div>
+<div><div id="pickers"></div></div><div class="foot" id="foot"></div></section>
+<div id="panel" class="sheet" hidden><header><h2></h2><span></span><button id="p-x">Close</button></header><main></main></div>
+<div id="modal" class="modal" hidden><div></div></div><div id="fade"></div>
+<script>document.querySelector('#load i').style.width='30%';</script>
+<script src="../../lib/three-r128.min.js"></script>
+<script src="js/data.js"></script><script src="js/art.js"></script><script src="js/world.js"></script><script src="js/game.js"></script><script src="js/ui.js"></script>
+<script src="../../home.js" data-into="#title" data-css="position:absolute;top:14px;right:14px"></script>
+</body></html>

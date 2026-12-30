@@ -1,6 +1,7 @@
 // Fresh copy when online, saved copy when offline. Raise the number in C when the file list changes.
-const C = 'rainy-day-3', F = ['./', 'index.html', 'home.js', 'kit.js', 'kit3d.js', 'kit3d.css', 'lib/three.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
+const C = 'rainy-day-4', F = ['./', 'index.html', 'home.js', 'kit.js', 'kit3d.js', 'kit3d.css', 'lib/three.min.js', 'lib/three-r128.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'art/otter-kitchen.webp', 'art/last-light.webp', 'art/edgework.webp', 'art/dry-tide.webp',
+  'art/brinehollow.webp', 'games/brinehollow/index.html', 'games/brinehollow/js/data.js', 'games/brinehollow/js/art.js', 'games/brinehollow/js/world.js', 'games/brinehollow/js/game.js', 'games/brinehollow/js/ui.js',
   'art/kopi-putt.webp', 'games/kopi-putt/index.html', 'games/kopi-putt/rules.js', 'games/kopi-putt/game.js',
   'art/hornbill.webp', 'games/hornbill/index.html', 'games/hornbill/rules.js', 'games/hornbill/game.js',
   'art/lapis.webp', 'games/lapis/index.html', 'games/lapis/rules.js', 'games/lapis/game.js',
